@@ -1,0 +1,52 @@
+.rail {
+  display: flex;
+  gap: calc(28 * var(--u));
+  align-items: flex-start;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: calc(150 * var(--u));
+  height: calc(150 * var(--u));
+  border-radius: calc(30 * var(--u));
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(calc(20 * var(--u)));
+  color: var(--text);
+}
+
+[data-focused='true'] .tile {
+  border-color: var(--focus);
+  background: rgba(32, 37, 45, 0.95);
+  box-shadow: 0 0 calc(40 * var(--u)) rgba(255, 255, 255, 0.28), var(--shadow-soft);
+}
+
+.iconImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.label {
+  display: block;
+  margin-top: calc(16 * var(--u));
+  font-size: calc(22 * var(--u));
+  color: var(--text-dim);
+  max-width: calc(170 * var(--u));
+  text-align: center;
+  line-height: 1.2;
+}
+
+[data-focused='true'] .iconImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+.label { color: var(--text); }

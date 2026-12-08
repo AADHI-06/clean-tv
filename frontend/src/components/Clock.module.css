@@ -1,0 +1,14 @@
+.root { line-height: 1; }
+.time {
+  display: block;
+  font-weight: 200;
+  letter-spacing: calc(-2 * var(--u));
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 calc(2 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.6);
+}
+.date {
+  margin-top: calc(8 * var(--u));
+  color: var(--text-dim);
+  font-weight: 300;
+  text-shadow: 0 calc(2 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.6);
+}

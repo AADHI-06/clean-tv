@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+wallpapers/
+icons/
+frontend/public/wallpapers/
+*.ptvbak
+.DS_Store

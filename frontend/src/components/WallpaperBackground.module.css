@@ -1,0 +1,32 @@
+.root { position: absolute; inset: 0; overflow: hidden; background: #05070a; }
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* 'fit' letterboxes onto a dark field rather than stretching. */
+  background: #05070a;
+  transition: opacity 1.1s var(--ease);
+  will-change: opacity;
+}
+.visible { opacity: 1; }
+.fading { opacity: 0; }
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 15%, #15202e 0%, #080b10 60%, #05070a 100%);
+}
+
+/* Keeps the clock and labels legible over any photograph. */
+.gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.12) 28%, rgba(0, 0, 0, 0) 45%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.25) 26%, rgba(0, 0, 0, 0) 48%);
+  pointer-events: none;
+}
+
+.dim { position: absolute; inset: 0; background: #000; transition: opacity 1.2s var(--ease); pointer-events: none; }

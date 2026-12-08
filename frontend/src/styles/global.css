@@ -1,0 +1,95 @@
+/* Personal TV — base styles.
+   Sizing uses a viewport-relative unit so 1080p and 2160p render the same
+   layout at different pixel densities without a second stylesheet. */
+
+:root {
+  /* 1vw at 1920 = 19.2px. All type and spacing derive from this. */
+  --u: 0.0521vw;              /* ~1px at 1920 wide */
+  --radius-lg: calc(28 * var(--u));
+  --radius-md: calc(18 * var(--u));
+  --radius-sm: calc(10 * var(--u));
+
+  --bg: #05070a;
+  --surface: rgba(18, 21, 26, 0.72);
+  --surface-strong: rgba(14, 17, 21, 0.92);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --text: #f4f6f8;
+  --text-dim: rgba(244, 246, 248, 0.64);
+  --text-faint: rgba(244, 246, 248, 0.42);
+  --focus: #ffffff;
+  --accent: #6fa8ff;
+  --warn: #ffbf4d;
+  --danger: #ff6b6b;
+  --ok: #67d49b;
+
+  --shadow-soft: 0 calc(6 * var(--u)) calc(30 * var(--u)) rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', 'SF Pro Display', 'Segoe UI', 'Roboto', system-ui, sans-serif;
+  font-size: calc(20 * var(--u));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Nothing on a TV is pointer-driven; stop stray selection highlights. */
+  user-select: none;
+  cursor: default;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* Focus is the only navigation affordance on a remote, so it is loud and
+   consistent. Hover deliberately does nothing. */
+[data-focused='true'] {
+  outline: calc(3 * var(--u)) solid var(--focus);
+  outline-offset: calc(3 * var(--u));
+}
+
+:focus { outline: none; }
+:focus-visible { outline: calc(3 * var(--u)) solid var(--focus); outline-offset: calc(3 * var(--u)); }
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TV overscan: a 1080p panel can crop up to ~3% of each edge. */
+.safe-area {
+  position: absolute;
+  inset: 0;
+  padding: calc(48 * var(--u)) calc(64 * var(--u));
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(calc(24 * var(--u)));
+}
+
+.muted { color: var(--text-dim); }
+.faint { color: var(--text-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import { AppConfig } from '../types';
+import { Clock } from './Clock';
+import { WallpaperBackground } from './WallpaperBackground';
+import styles from './Screensaver.module.css';
+
+interface Props {
+  config: AppConfig;
+  url: string | null;
+  onDismiss: () => void;
+}
+
+/**
+ * Ambient display: wallpaper, clock, nothing else. The clock drifts slowly
+ * between anchor positions so a plasma/OLED panel is not asked to hold a
+ * static bright element for hours.
+ */
+export function Screensaver({ config, url, onDismiss }: Props) {
+  const [slot, setSlot] = useState(0);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setSlot((s) => (s + 1) % 4), 3 * 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    // Any remote or pointer activity leaves the screensaver.
+    const handler = () => onDismiss();
+    const events: (keyof WindowEventMap)[] = ['keydown', 'pointerdown', 'wheel'];
+    events.forEach((e) => window.addEventListener(e, handler, { passive: true }));
+    return () => events.forEach((e) => window.removeEventListener(e, handler));
+  }, [onDismiss]);
+
+  const positions = [
+    { top: '12%', left: '8%', textAlign: 'left' as const },
+    { top: '12%', right: '8%', textAlign: 'right' as const },
+    { bottom: '14%', right: '8%', textAlign: 'right' as const },
+    { bottom: '14%', left: '8%', textAlign: 'left' as const },
+  ];
+
+  return (
+    <div className={styles.root} role="img" aria-label="Screensaver">
+      <WallpaperBackground
+        url={url}
+        fit={config.wallpaper.fit}
+        transition={config.wallpaper.transition}
+        dim={config.screensaver.dimOpacity}
+      />
+      <div className={styles.clock} style={positions[slot]}>
+        <Clock
+          format={config.clock.format}
+          showDate={config.clock.showDate}
+          fontScale={config.clock.fontScale}
+          size="large"
+          align={positions[slot].textAlign}
+        />
+      </div>
+      <div className={styles.hint}>Press any button to return</div>
+    </div>
+  );
+}

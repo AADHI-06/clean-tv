@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "wallpaper": {
+    "intervalMinutes": 5,
+    "mode": "sequential",
+    "transition": "fade",
+    "fit": "fill",
+    "activeCollectionId": null,
+    "lastWallpaperId": null,
+    "paused": false
+  },
+  "clock": {
+    "format": "12h",
+    "showDate": true,
+    "position": "top-right",
+    "fontScale": 1
+  },
+  "weather": {
+    "enabled": false,
+    "locationName": null,
+    "latitude": null,
+    "longitude": null,
+    "units": "metric",
+    "refreshMinutes": 30
+  },
+  "screensaver": {
+    "enabled": true,
+    "timeoutMinutes": 5,
+    "dimOpacity": 0.35
+  },
+  "theme": "dark",
+  "startup": "dashboard",
+  "shortcuts": [
+    { "id": "youtube", "label": "YouTube", "kind": "app", "appId": "youtube", "enabled": true },
+    { "id": "disney-hotstar", "label": "Disney+ Hotstar", "kind": "app", "appId": "disney-hotstar", "enabled": true },
+    { "id": "netflix", "label": "Netflix", "kind": "app", "appId": "netflix", "enabled": true },
+    { "id": "prime-video", "label": "Prime Video", "kind": "app", "appId": "prime-video", "enabled": true },
+    { "id": "play-store", "label": "Play Store", "kind": "app", "appId": "play-store", "enabled": true },
+    { "id": "settings", "label": "Settings", "kind": "settings", "enabled": true },
+    { "id": "hdmi-1", "label": "TV – HDMI 1", "kind": "hdmi", "hdmiPort": 1, "enabled": true },
+    { "id": "hdmi-2", "label": "CCTV – HDMI 2", "kind": "hdmi", "hdmiPort": 2, "enabled": true }
+  ],
+  "greetingName": null,
+  "showMockBanner": true
+}

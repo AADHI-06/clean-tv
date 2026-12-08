@@ -1,0 +1,219 @@
+"""Configuration backup, restore and validation.
+
+Everything here refuses to overwrite by default. A restore writes to a new
+path, or to an existing one only when the caller passes ``overwrite=True``,
+and it always writes a timestamped copy of whatever it is about to replace.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import zipfile
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "default.json"
+SCHEMA_PATH = PROJECT_ROOT / "config" / "schema.json"
+
+ARCHIVE_CONFIG_NAME = "config.json"
+ARCHIVE_WALLPAPER_DIR = "wallpapers"
+ARCHIVE_MANIFEST = "manifest.json"
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".avif"}
+
+
+class BackupError(RuntimeError):
+    """Raised when a backup operation cannot proceed safely."""
+
+
+def load_default_config() -> dict[str, Any]:
+    return json.loads(DEFAULT_CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def _schema() -> dict[str, Any]:
+    return json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+
+
+def validate_config(config: Any) -> list[str]:
+    """Checks a configuration against config/schema.json.
+
+    A small hand-written validator covering the subset of JSON Schema the
+    project file uses, so the tool has no third-party dependency. Returns a
+    list of human-readable problems; empty means valid.
+    """
+    return _validate_node(config, _schema(), "config")
+
+
+def _validate_node(value: Any, schema: dict[str, Any], path: str) -> list[str]:
+    problems: list[str] = []
+    expected = schema.get("type")
+
+    if expected == "object":
+        if not isinstance(value, dict):
+            return [f"{path}: expected an object"]
+        for key in schema.get("required", []):
+            if key not in value:
+                problems.append(f"{path}.{key}: missing")
+        for key, sub in schema.get("properties", {}).items():
+            if key in value:
+                problems += _validate_node(value[key], sub, f"{path}.{key}")
+        if schema.get("additionalProperties") is False:
+            for key in value:
+                if key not in schema.get("properties", {}):
+                    problems.append(f"{path}.{key}: not a recognised setting")
+        return problems
+
+    if expected == "array":
+        if not isinstance(value, list):
+            return [f"{path}: expected an array"]
+        item_schema = schema.get("items")
+        if isinstance(item_schema, dict):
+            for i, item in enumerate(value):
+                problems += _validate_node(item, item_schema, f"{path}[{i}]")
+        return problems
+
+    if expected in {"number", "integer"}:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return [f"{path}: expected a number"]
+        if expected == "integer" and int(value) != value:
+            problems.append(f"{path}: expected a whole number")
+        if "minimum" in schema and value < schema["minimum"]:
+            problems.append(f"{path}: {value} is below the minimum {schema['minimum']}")
+        if "maximum" in schema and value > schema["maximum"]:
+            problems.append(f"{path}: {value} is above the maximum {schema['maximum']}")
+        return problems
+
+    if expected == "string":
+        if not isinstance(value, str):
+            return [f"{path}: expected a string"]
+    elif expected == "boolean":
+        if not isinstance(value, bool):
+            return [f"{path}: expected true or false"]
+
+    if "enum" in schema and value not in schema["enum"]:
+        problems.append(f"{path}: {value!r} is not one of {schema['enum']}")
+
+    types = schema.get("anyOf")
+    if types:
+        if not any(not _validate_node(value, sub, path) for sub in types):
+            problems.append(f"{path}: does not match any allowed form")
+
+    return problems
+
+
+def export_config(config: dict[str, Any], destination: Path, *, overwrite: bool = False) -> Path:
+    destination = Path(destination)
+    if destination.exists() and not overwrite:
+        raise BackupError(f"{destination} already exists. Pass --overwrite to replace it.")
+    if destination.exists():
+        _keep_previous(destination)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    return destination
+
+
+def _keep_previous(path: Path) -> Path:
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup = path.with_name(f"{path.stem}.replaced-{stamp}{path.suffix}")
+    shutil.copy2(path, backup)
+    return backup
+
+
+def create_archive(
+    config: dict[str, Any],
+    wallpaper_dir: Path | None,
+    destination: Path,
+    *,
+    overwrite: bool = False,
+) -> Path:
+    """Writes a .ptvbak archive holding the configuration and, optionally,
+    the wallpaper images it refers to."""
+    destination = Path(destination)
+    if destination.exists() and not overwrite:
+        raise BackupError(f"{destination} already exists. Pass --overwrite to replace it.")
+    problems = validate_config(config)
+    if problems:
+        raise BackupError("Refusing to archive an invalid configuration:\n  " + "\n  ".join(problems))
+
+    files: list[Path] = []
+    if wallpaper_dir is not None:
+        wallpaper_dir = Path(wallpaper_dir)
+        if not wallpaper_dir.is_dir():
+            raise BackupError(f"Wallpaper directory not found: {wallpaper_dir}")
+        files = sorted(p for p in wallpaper_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "kind": "personal-tv-archive",
+        "archiveVersion": 1,
+        "createdAt": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "wallpaperCount": len(files),
+        "wallpapers": [p.name for p in files],
+    }
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(ARCHIVE_MANIFEST, json.dumps(manifest, indent=2))
+        zf.writestr(ARCHIVE_CONFIG_NAME, json.dumps(config, indent=2))
+        for p in files:
+            zf.write(p, f"{ARCHIVE_WALLPAPER_DIR}/{p.name}")
+    return destination
+
+
+def restore_archive(
+    archive: Path,
+    target_dir: Path,
+    *,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+    """Unpacks an archive into ``target_dir``.
+
+    Existing files are never silently replaced: without ``overwrite`` the
+    restore stops and lists what it would have clobbered.
+    """
+    archive = Path(archive)
+    target_dir = Path(target_dir)
+    if not archive.is_file():
+        raise BackupError(f"Archive not found: {archive}")
+
+    with zipfile.ZipFile(archive) as zf:
+        names = set(zf.namelist())
+        if ARCHIVE_MANIFEST not in names or ARCHIVE_CONFIG_NAME not in names:
+            raise BackupError("That file is not a Personal TV archive.")
+        manifest = json.loads(zf.read(ARCHIVE_MANIFEST))
+        if manifest.get("kind") != "personal-tv-archive":
+            raise BackupError("That file is not a Personal TV archive.")
+        if manifest.get("archiveVersion") != 1:
+            raise BackupError(f"Archive version {manifest.get('archiveVersion')} is not supported.")
+
+        config = json.loads(zf.read(ARCHIVE_CONFIG_NAME))
+        problems = validate_config(config)
+        if problems:
+            raise BackupError("The archive holds an invalid configuration:\n  " + "\n  ".join(problems))
+
+        planned: list[Path] = [target_dir / ARCHIVE_CONFIG_NAME]
+        members = [n for n in names if n.startswith(f"{ARCHIVE_WALLPAPER_DIR}/") and not n.endswith("/")]
+        for name in members:
+            planned.append(target_dir / ARCHIVE_WALLPAPER_DIR / Path(name).name)
+
+        clashes = [p for p in planned if p.exists()]
+        if clashes and not overwrite:
+            listing = "\n  ".join(str(p) for p in clashes[:10])
+            raise BackupError(
+                f"{len(clashes)} file(s) already exist and would be replaced. "
+                f"Nothing was written. Pass --overwrite to proceed.\n  {listing}"
+            )
+
+        target_dir.mkdir(parents=True, exist_ok=True)
+        (target_dir / ARCHIVE_WALLPAPER_DIR).mkdir(exist_ok=True)
+        for p in clashes:
+            _keep_previous(p)
+
+        (target_dir / ARCHIVE_CONFIG_NAME).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        for name in members:
+            # Flatten deliberately: never honour a path from inside an archive.
+            out = target_dir / ARCHIVE_WALLPAPER_DIR / Path(name).name
+            with zf.open(name) as src, out.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+
+    return {"manifest": manifest, "config": config, "restored": len(members) + 1}

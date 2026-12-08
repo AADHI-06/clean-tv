@@ -1,0 +1,31 @@
+.scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(calc(8 * var(--u))); z-index: 55; display: flex; justify-content: flex-end; }
+.panel {
+  width: calc(780 * var(--u));
+  height: 100%;
+  padding: calc(56 * var(--u)) calc(52 * var(--u));
+  background: var(--surface-strong);
+  border-left: 1px solid var(--border-strong);
+  overflow-y: auto;
+  animation: slide 260ms var(--ease);
+}
+@keyframes slide { from { transform: translateX(6%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: calc(16 * var(--u)); margin-bottom: calc(36 * var(--u)); }
+.title { margin: 0; font-size: calc(38 * var(--u)); font-weight: 300; }
+.sim { font-size: calc(18 * var(--u)); color: var(--warn); }
+
+.row {
+  display: grid;
+  grid-template-columns: calc(40 * var(--u)) calc(190 * var(--u)) 1fr auto;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  padding: calc(22 * var(--u)) 0;
+  border-bottom: 1px solid var(--border);
+}
+.rowIcon { width: calc(32 * var(--u)); height: calc(32 * var(--u)); color: var(--text-dim); }
+.rowLabel { font-size: calc(24 * var(--u)); }
+.rowValue { font-size: calc(20 * var(--u)); color: var(--text-dim); }
+.rowActions { display: flex; gap: calc(8 * var(--u)); }
+
+.footer { display: flex; flex-wrap: wrap; gap: calc(14 * var(--u)); margin-top: calc(40 * var(--u)); }
+.note { font-size: calc(18 * var(--u)); color: var(--text-faint); margin-top: calc(20 * var(--u)); line-height: 1.5; }

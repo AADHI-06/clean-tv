@@ -1,0 +1,10 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+.icon { width: calc(54 * var(--u)); height: calc(54 * var(--u)); color: var(--text-dim); flex: none; }
+.temp { font-size: calc(28 * var(--u)); font-weight: 400; }
+.place { font-size: calc(20 * var(--u)); color: var(--text-faint); margin-top: calc(2 * var(--u)); }
+.stale { color: var(--warn); font-size: calc(18 * var(--u)); }

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Personal TV configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "wallpaper", "clock", "weather", "screensaver", "theme", "startup", "shortcuts"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "wallpaper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intervalMinutes", "mode", "transition", "fit"],
+      "properties": {
+        "intervalMinutes": { "type": "number", "minimum": 1, "maximum": 720 },
+        "mode": { "type": "string", "enum": ["sequential", "shuffle"] },
+        "transition": { "type": "string", "enum": ["fade", "none"] },
+        "fit": { "type": "string", "enum": ["fill", "fit"] },
+        "activeCollectionId": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "lastWallpaperId": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "paused": { "type": "boolean" }
+      }
+    },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "showDate", "position", "fontScale"],
+      "properties": {
+        "format": { "type": "string", "enum": ["12h", "24h"] },
+        "showDate": { "type": "boolean" },
+        "position": { "type": "string", "enum": ["top-right", "top-left", "center"] },
+        "fontScale": { "type": "number", "minimum": 0.6, "maximum": 2 }
+      }
+    },
+    "weather": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "units", "refreshMinutes"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "locationName": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "latitude": { "anyOf": [{ "type": "number", "minimum": -90, "maximum": 90 }, { "type": "null" }] },
+        "longitude": { "anyOf": [{ "type": "number", "minimum": -180, "maximum": 180 }, { "type": "null" }] },
+        "units": { "type": "string", "enum": ["metric", "imperial"] },
+        "refreshMinutes": { "type": "number", "minimum": 5, "maximum": 720 }
+      }
+    },
+    "screensaver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "timeoutMinutes", "dimOpacity"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "timeoutMinutes": { "type": "number", "minimum": 1, "maximum": 240 },
+        "dimOpacity": { "type": "number", "minimum": 0, "maximum": 0.8 }
+      }
+    },
+    "theme": { "type": "string", "enum": ["dark"] },
+    "startup": { "type": "string", "enum": ["dashboard", "screensaver"] },
+    "shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind", "enabled"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "kind": { "type": "string", "enum": ["app", "hdmi", "settings"] },
+          "appId": { "type": "string" },
+          "hdmiPort": { "type": "integer", "minimum": 1, "maximum": 8 },
+          "enabled": { "type": "boolean" }
+        }
+      }
+    },
+    "greetingName": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+    "showMockBanner": { "type": "boolean" }
+  }
+}

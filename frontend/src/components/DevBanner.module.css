@@ -1,0 +1,19 @@
+.banner {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  padding: calc(10 * var(--u)) calc(28 * var(--u));
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: rgba(120, 86, 10, 0.88);
+  border: 1px solid rgba(255, 191, 77, 0.5);
+  border-top: none;
+  color: #fff6e3;
+  font-size: calc(19 * var(--u));
+  z-index: 80;
+  letter-spacing: 0.02em;
+}
+.icon { width: calc(22 * var(--u)); height: calc(22 * var(--u)); flex: none; }

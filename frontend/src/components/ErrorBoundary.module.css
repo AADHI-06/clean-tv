@@ -1,0 +1,24 @@
+.root { position: fixed; inset: 0; display: grid; place-items: center; background: #05070a; padding: calc(60 * var(--u)); }
+.card { max-width: calc(900 * var(--u)); text-align: left; }
+.title { font-size: calc(48 * var(--u)); font-weight: 300; margin: 0; }
+.body { font-size: calc(24 * var(--u)); color: var(--text-dim); line-height: 1.5; }
+.detail {
+  font-size: calc(18 * var(--u));
+  color: var(--text-faint);
+  background: rgba(255, 255, 255, 0.05);
+  padding: calc(16 * var(--u));
+  border-radius: var(--radius-sm);
+  white-space: pre-wrap;
+  overflow: hidden;
+  max-height: calc(160 * var(--u));
+}
+.actions { display: flex; gap: calc(16 * var(--u)); margin-top: calc(28 * var(--u)); }
+.button {
+  padding: calc(16 * var(--u)) calc(32 * var(--u));
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: calc(22 * var(--u));
+}
+.button:focus-visible { outline: calc(3 * var(--u)) solid var(--focus); }
+.hint { font-size: calc(19 * var(--u)); color: var(--text-faint); margin-top: calc(24 * var(--u)); }
