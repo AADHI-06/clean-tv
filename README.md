@@ -16,7 +16,7 @@ simulated.
 
 | Area | State |
 |---|---|
-| Dashboard (greeting, clock, date, shortcuts, bottom navigation) | Working |
+| Dashboard (clock, date, shortcuts, corner controls) | Working |
 | Wallpaper engine (upload, delete, collections, slideshow, shuffle, pause, persistence) | Working |
 | Add wallpapers from the laptop (publish a library, import it on the TV) | Working |
 | App icons resolved from each app's own published source, kept in sync | Working |
@@ -61,7 +61,7 @@ npm run build          # production build into frontend/dist
 # Laptop manager (no third-party packages required)
 cd ../laptop-manager
 python3 main.py --help
-python3 -m unittest discover -s tests   # 101 tests
+python3 -m unittest discover -s tests   # 103 tests
 ```
 
 Open the dashboard, choose **Change / Add Wallpaper**, and add a few images;

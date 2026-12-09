@@ -81,11 +81,11 @@ Opener = Callable[[str], tuple[bytes, str]]
 
 def _default_opener(url: str) -> tuple[bytes, str]:
     req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    # Reads at most one byte past the icon limit, so fetch_icon can refuse an
+    # oversized file; a page is only ever parsed up to MAX_DOC_BYTES.
     with urlopen(req, timeout=TIMEOUT) as res:  # noqa: S310 - caller-supplied URL by design
-        data = res.read(MAX_DOC_BYTES + 1)
+        data = res.read(MAX_ICON_BYTES + 1)
         ctype = (res.headers.get("Content-Type") or "").split(";")[0].strip().lower()
-    if len(data) > MAX_DOC_BYTES:
-        raise ResolveError(f"{url}: response larger than {MAX_DOC_BYTES // 1024} KB")
     return data, ctype
 
 
@@ -123,6 +123,21 @@ def _largest(sizes: str) -> int:
     return best
 
 
+def _manifest_rank(purpose: str) -> int:
+    """The app's ordinary logo first, exactly as it publishes it.
+
+    "maskable" icons are made to be cropped by a launcher (extra padding,
+    full-bleed background) and "monochrome" ones are single-colour, so both
+    are only used when a site offers nothing else in its manifest.
+    """
+    words = set(purpose.lower().split())
+    if not words or "any" in words:
+        return 80
+    if "maskable" in words:
+        return 60
+    return 30  # monochrome or unknown
+
+
 def normalise_site(site: str) -> str:
     """'netflix.com' -> 'https://netflix.com/'. An explicit scheme is kept."""
     site = site.strip()
@@ -150,7 +165,10 @@ def discover_candidates(site: str, opener: Opener = _default_opener) -> list[Can
 
     parser = _LinkParser()
     try:
-        parser.feed(body.decode("utf-8", errors="replace"))
+        # Icon and manifest links live in <head>, at the top of the page. Big
+        # home pages (Netflix, Prime Video, Play) run past a megabyte, so only
+        # the start is parsed rather than refusing the page.
+        parser.feed(body[:MAX_DOC_BYTES].decode("utf-8", errors="replace"))
     except Exception:
         pass
 
@@ -165,8 +183,7 @@ def discover_candidates(site: str, opener: Opener = _default_opener) -> list[Can
                 src = entry.get("src")
                 if not isinstance(src, str) or not src:
                     continue
-                purpose = str(entry.get("purpose", ""))
-                rank = 80 if "maskable" in purpose else 70
+                rank = _manifest_rank(str(entry.get("purpose", "")))
                 candidates.append(
                     Candidate(urljoin(manifest_url, src), rank, _largest(str(entry.get("sizes", ""))), "manifest")
                 )

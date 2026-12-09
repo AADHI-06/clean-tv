@@ -13,7 +13,6 @@
   background: var(--surface-strong);
   border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
   box-shadow: var(--shadow-soft);
-  backdrop-filter: blur(calc(20 * var(--u)));
   color: var(--text);
 }
 
@@ -23,11 +22,12 @@
   box-shadow: 0 0 calc(40 * var(--u)) rgba(255, 255, 255, 0.28), var(--shadow-soft);
 }
 
+/* The app's logo exactly as it publishes it: whole (contain, never
+   cropped), no rounding or recolouring, centred on the tile. */
 .iconImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
   display: block;
 }
 
@@ -41,12 +41,5 @@
   line-height: 1.2;
 }
 
-[data-focused='true'] .iconImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: inherit;
-  display: block;
-}
 
 .label { color: var(--text); }

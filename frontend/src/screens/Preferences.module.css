@@ -38,5 +38,5 @@
   place-items: center;
   overflow: hidden;
 }
-.iconImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.iconImg { width: 100%; height: 100%; object-fit: contain; display: block; }
 .iconNone { color: var(--text-faint); font-size: calc(20 * var(--u)); }

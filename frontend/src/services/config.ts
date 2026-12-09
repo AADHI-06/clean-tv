@@ -34,7 +34,7 @@ export function defaultConfig(): AppConfig {
       lastWallpaperId: null,
       paused: false,
     },
-    clock: { format: '12h', showDate: true, position: 'top-right', fontScale: 1 },
+    clock: { format: '12h', showDate: true, position: 'center', fontScale: 1 },
     weather: {
       enabled: false,
       locationName: null,

@@ -1,4 +1,7 @@
-import { formatDate, formatTime, useClock } from '../hooks/useClock';
+import { CSSProperties } from 'react';
+import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow-condensed/latin-400.css';
+import { formatDateLine, timeParts, useClock } from '../hooks/useClock';
 import { ClockFormat } from '../types';
 import styles from './Clock.module.css';
 
@@ -10,23 +13,23 @@ interface Props {
   size?: 'normal' | 'large';
 }
 
+/**
+ * Tall, thin condensed digits with AM/PM small beside them, and the date
+ * ("Wednesday 9th December") underneath. The font ships with the app, so it
+ * looks the same offline and on every TV.
+ */
 export function Clock({ format, showDate, fontScale, align = 'right', size = 'normal' }: Props) {
   const now = useClock();
-  const base = size === 'large' ? 128 : 76;
+  const { digits, period } = timeParts(now, format);
+  const scale = fontScale * (size === 'large' ? 1.3 : 1);
+
   return (
-    <div className={styles.root} style={{ textAlign: align }}>
-      <time
-        className={styles.time}
-        style={{ fontSize: `calc(${base * fontScale} * var(--u))` }}
-        dateTime={now.toISOString()}
-      >
-        {formatTime(now, format)}
+    <div className={styles.root} data-align={align} style={{ '--s': scale } as CSSProperties}>
+      <time className={styles.time} dateTime={now.toISOString()}>
+        <span className={styles.digits}>{digits}</span>
+        {period && <span className={styles.period}>{period}</span>}
       </time>
-      {showDate && (
-        <div className={styles.date} style={{ fontSize: `calc(${(size === 'large' ? 34 : 26) * fontScale} * var(--u))` }}>
-          {formatDate(now)}
-        </div>
-      )}
+      {showDate && <div className={styles.date}>{formatDateLine(now)}</div>}
     </div>
   );
 }

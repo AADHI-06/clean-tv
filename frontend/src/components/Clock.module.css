@@ -1,14 +1,37 @@
-.root { line-height: 1; }
-.time {
-  display: block;
-  font-weight: 200;
-  letter-spacing: calc(-2 * var(--u));
-  font-variant-numeric: tabular-nums;
-  text-shadow: 0 calc(2 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.6);
+/* Every size is calc(N * var(--u) * var(--s)): --u scales with the screen,
+   --s is the viewer's clock size setting. No panel behind it: a soft shadow
+   keeps it readable over bright wallpapers. */
+.root {
+  --s: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(6 * var(--u) * var(--s));
+  line-height: 1;
+  text-align: left;
+  color: #fff;
+  font-family: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  text-shadow: 0 calc(2 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.45);
 }
+.root[data-align='right'] { align-items: flex-end; text-align: right; }
+
+.time { display: inline-flex; align-items: baseline; gap: calc(14 * var(--u) * var(--s)); }
+.digits {
+  font-size: calc(220 * var(--u) * var(--s));
+  font-weight: 500;
+  letter-spacing: calc(2 * var(--u) * var(--s));
+  font-variant-numeric: tabular-nums;
+}
+.period {
+  font-size: calc(56 * var(--u) * var(--s));
+  font-weight: 400;
+  letter-spacing: calc(1 * var(--u) * var(--s));
+}
+
 .date {
-  margin-top: calc(8 * var(--u));
-  color: var(--text-dim);
-  font-weight: 300;
-  text-shadow: 0 calc(2 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.6);
+  font-size: calc(42 * var(--u) * var(--s));
+  font-weight: 400;
+  letter-spacing: calc(1 * var(--u) * var(--s));
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
 }

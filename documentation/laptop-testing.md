@@ -39,11 +39,12 @@ with the mouse, that is a bug: a TV has no mouse.
 ## 3. Checklist
 
 **Dashboard**
-- [ ] Arrows move focus across the tiles and down to the bottom row; focus is always visible.
+- [ ] Arrows move focus across the tiles and down to the corner buttons; focus is always visible.
 - [ ] OK on a tile shows a "Simulated" notice and does nothing else.
 - [ ] Back on the dashboard shows the "Use Return to Normal TV UI" hint and does not leave.
 - [ ] "Return to Normal TV UI" opens a confirm dialog; focus stays inside it; Back cancels.
-- [ ] The clock, date and greeting are correct.
+- [ ] The clock and date ("Wednesday 9th December") are correct.
+- [ ] The corner buttons show their label when focused (wallpaper, previous, next bottom-left; return to TV bottom-right).
 
 **Wallpapers**: the repo ships no images, so use your own.
 - [ ] Change / Add Wallpaper → add a few JPG or PNG files; they appear and the background changes.

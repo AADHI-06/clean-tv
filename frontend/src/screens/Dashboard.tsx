@@ -1,4 +1,4 @@
-import { ImageIcon, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ImageIcon, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AdapterResult, callIfCapable, LogicalAppId } from '../adapters';
 import { Clock } from '../components/Clock';
@@ -10,7 +10,6 @@ import { ShortcutRail } from '../components/ShortcutRail';
 import { WallpaperBackground } from '../components/WallpaperBackground';
 import { WeatherWidget } from '../components/WeatherWidget';
 import { useAppState } from '../hooks/useAppState';
-import { greetingFor, useClock } from '../hooks/useClock';
 import { ROOT_LAYER, useBackHandler, useFocusContext } from '../hooks/useFocus';
 import { useIdle } from '../hooks/useIdle';
 import { AppShortcutConfig } from '../types';
@@ -25,7 +24,6 @@ interface Props {
 
 export function Dashboard({ onOpenWallpapers, onOpenPreferences, startInScreensaver = false }: Props) {
   const { config, adapter, currentUrl, notify, nextWallpaper, previousWallpaper, iconUrls } = useAppState();
-  const now = useClock();
   const [quickOpen, setQuickOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const [exiting, setExiting] = useState(false);
@@ -109,50 +107,53 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences, startInScreensa
     return <Screensaver config={config} url={currentUrl} onDismiss={wake} />;
   }
 
-  const clockBlock = (
+  const position = config.clock.position;
+  const clock = (
     <Clock
       format={config.clock.format}
       showDate={config.clock.showDate}
       fontScale={config.clock.fontScale}
-      align={config.clock.position === 'top-left' ? 'left' : config.clock.position === 'center' ? 'center' : 'right'}
+      align={position === 'top-right' ? 'right' : 'left'}
     />
   );
+  const icon = { size: 'calc(30 * var(--u))', strokeWidth: 1.6 };
 
   return (
     <div className={styles.root}>
       <WallpaperBackground url={currentUrl} fit={config.wallpaper.fit} transition={config.wallpaper.transition} />
 
-      <div className={styles.grid}>
-        <header className={styles.top}>
-          <div className={styles.greetBlock}>
-            <h1 className={styles.greeting}>{greetingFor(now, config.greetingName)}</h1>
-            <WeatherWidget config={config.weather} />
-          </div>
-          <div className={styles.clockBlock} data-position={config.clock.position}>
-            {clockBlock}
-          </div>
-        </header>
+      {/* Clock in a corner if asked; weather takes the other top corner. */}
+      {position !== 'center' && (
+        <header className={position === 'top-left' ? styles.topLeft : styles.topRight}>{clock}</header>
+      )}
+      <div className={position === 'top-right' ? styles.topLeft : styles.topRight}>
+        <WeatherWidget config={config.weather} />
+      </div>
 
-        <main className={styles.middle}>
-          <ShortcutRail shortcuts={config.shortcuts} onActivate={activate} iconUrls={iconUrls} />
-        </main>
+      <main className={styles.stage}>
+        {position === 'center' && <header>{clock}</header>}
+        <ShortcutRail shortcuts={config.shortcuts} onActivate={activate} iconUrls={iconUrls} />
+      </main>
 
-        <footer className={styles.bottom}>
-          <FocusButton id="nav:wallpapers" group="bottom" variant="ghost" onSelect={onOpenWallpapers}>
-            <ImageIcon size={`calc(24 * var(--u))`} strokeWidth={1.6} /> Change / Add Wallpaper
-          </FocusButton>
-          <div className={styles.bottomRight}>
-            <FocusButton id="nav:prev" group="bottom" variant="ghost" onSelect={previousWallpaper}>
-              Previous
-            </FocusButton>
-            <FocusButton id="nav:next" group="bottom" variant="ghost" onSelect={nextWallpaper}>
-              Next
-            </FocusButton>
-            <FocusButton id="nav:exit" group="bottom" variant="ghost" onSelect={() => setExitOpen(true)}>
-              <Undo2 size={`calc(24 * var(--u))`} strokeWidth={1.6} /> Return to Normal TV UI
-            </FocusButton>
-          </div>
-        </footer>
+      <footer className={styles.bottomLeft}>
+        <FocusButton id="nav:wallpapers" group="bottom" variant="ghost" className={styles.corner} ariaLabel="Change / Add Wallpaper" onSelect={onOpenWallpapers}>
+          <ImageIcon {...icon} />
+          <span className={styles.cornerLabel}>Change / Add Wallpaper</span>
+        </FocusButton>
+        <FocusButton id="nav:prev" group="bottom" variant="ghost" className={styles.corner} ariaLabel="Previous wallpaper" onSelect={previousWallpaper}>
+          <ChevronLeft {...icon} />
+          <span className={styles.cornerLabel}>Previous</span>
+        </FocusButton>
+        <FocusButton id="nav:next" group="bottom" variant="ghost" className={styles.corner} ariaLabel="Next wallpaper" onSelect={nextWallpaper}>
+          <ChevronRight {...icon} />
+          <span className={styles.cornerLabel}>Next</span>
+        </FocusButton>
+      </footer>
+      <div className={styles.bottomRight}>
+        <FocusButton id="nav:exit" group="bottom" variant="ghost" className={styles.corner} ariaLabel="Return to Normal TV UI" onSelect={() => setExitOpen(true)}>
+          <Undo2 {...icon} />
+          <span className={styles.cornerLabel}>Return to Normal TV UI</span>
+        </FocusButton>
       </div>
 
       {quickOpen && <QuickSettings adapter={adapter} onClose={() => setQuickOpen(false)} onOpenPreferences={() => { setQuickOpen(false); onOpenPreferences(); }} notify={notify} />}
