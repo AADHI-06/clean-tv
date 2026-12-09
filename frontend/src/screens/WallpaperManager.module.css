@@ -39,7 +39,7 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
 }
 [data-focused='true'] .thumb { border-color: var(--focus); }
 .selectedThumb .thumb { box-shadow: 0 0 0 calc(3 * var(--u)) var(--accent); }
@@ -75,7 +75,7 @@
   padding: calc(18 * var(--u)) calc(24 * var(--u));
   border-radius: var(--radius-md);
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
   flex-wrap: wrap;
 }
 .selName { font-size: calc(22 * var(--u)); }

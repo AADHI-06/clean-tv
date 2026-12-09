@@ -9,7 +9,7 @@
   padding: calc(10 * var(--u)) calc(28 * var(--u));
   border-radius: 0 0 var(--radius-md) var(--radius-md);
   background: rgba(120, 86, 10, 0.88);
-  border: 1px solid rgba(255, 191, 77, 0.5);
+  border: 1px solid rgba(255, 191, 77, 0.5); border-width: max(1px, calc(1 * var(--u)));
   border-top: none;
   color: #fff6e3;
   font-size: calc(19 * var(--u));

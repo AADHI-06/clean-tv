@@ -14,7 +14,7 @@
   width: calc(760 * var(--u));
   padding: calc(48 * var(--u));
   background: var(--surface-strong);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border-strong); border-width: max(1px, calc(1 * var(--u)));
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 }

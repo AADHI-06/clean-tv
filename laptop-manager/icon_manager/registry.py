@@ -100,6 +100,20 @@ def link(icon_dir: Path, shortcut: str, site: str, opener: Opener = _default_ope
     return sources[shortcut]
 
 
+def forget(icon_dir: Path, shortcut: str) -> IconSource | None:
+    """Stops tracking a shortcut's site, leaving its icon file alone.
+
+    Used when a file is imported by hand over a linked shortcut: without it,
+    the next `refresh` would see the hand icon's hash differ from the site's
+    and replace it.
+    """
+    sources = load_registry(icon_dir)
+    removed = sources.pop(shortcut, None)
+    if removed is not None:
+        save_registry(icon_dir, sources)
+    return removed
+
+
 @dataclass
 class RefreshReport:
     changed: list[str]

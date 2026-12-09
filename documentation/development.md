@@ -29,8 +29,8 @@ by accident.
 ## Tests
 
 ```bash
-cd frontend && npm test                               # 134 tests
-cd laptop-manager && python3 -m unittest discover -s tests   # 94 tests
+cd frontend && npm test                               # 145 tests
+cd laptop-manager && python3 -m unittest discover -s tests   # 101 tests
 ```
 
 Covered: configuration defaults, repair and persistence; slideshow ordering in
@@ -41,11 +41,11 @@ rules; adapter honesty; clock formatting and greeting boundaries. On the Python
 side: schema validation, archive round trips, overwrite protection, path
 traversal, image sniffing, library import/export and mock device behaviour.
 
-`src/__tests__/auditRegressions.test.tsx` and `auditOpenItems.test.tsx` render a few components with plain
+`src/__tests__/auditRegressions.test.tsx`, `auditOpenItems.test.tsx` and `auditLowPriority.test.tsx` render a few components with plain
 `react-dom` in jsdom (crash screen, weather widget under StrictMode, the
 screensaver wake path through `<App />`) — no testing library was added.
 `scripts/build-sw.test.mjs` runs the service-worker build script against a
-fake `dist/`; it is plain JS because the frontend has no `@types/node`.
+fake `dist/`, and `scripts/css-hairlines.test.mjs` checks that hairline borders scale with `--u`; both are plain JS because the frontend has no `@types/node` and Vitest does not load CSS.
 
 What is *not* covered by automated tests: most React component rendering and
 anything requiring hardware. The dashboard

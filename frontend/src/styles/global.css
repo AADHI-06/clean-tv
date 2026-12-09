@@ -81,7 +81,7 @@ button {
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
   backdrop-filter: blur(calc(24 * var(--u)));

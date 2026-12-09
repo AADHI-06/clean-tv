@@ -30,6 +30,7 @@ from backup_manager import (  # noqa: E402
 )
 from device_manager import available_adapters, create_adapter  # noqa: E402
 from icon_manager import ResolveError, discover_candidates  # noqa: E402
+from icon_manager import forget as icon_forget  # noqa: E402
 from icon_manager import link as icon_link  # noqa: E402
 from icon_manager import load_registry, publish as icon_publish, refresh as icon_refresh  # noqa: E402
 from device_manager.base import DeviceCapability  # noqa: E402
@@ -318,6 +319,15 @@ def cmd_icon_import(args: argparse.Namespace) -> int:
         print(f"Staged {p}")
     for s in report.skipped:
         print(f"  skipped — {s}")
+    if report.imported:
+        # A hand-supplied icon wins over the site link; otherwise the next
+        # 'icon refresh' would replace it with the site's icon.
+        dropped = icon_forget(Path(args.icons), args.shortcut)
+        if dropped is not None:
+            print(
+                f"'{args.shortcut}' was linked to {dropped.site or dropped.url}; that link is removed so "
+                "'icon refresh' leaves your file alone. Run 'icon link' to go back to the site's icon."
+            )
     return 0 if report.imported else 1
 
 

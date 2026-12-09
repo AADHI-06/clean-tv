@@ -12,7 +12,8 @@ import shutil
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+import os
+from typing import Any, BinaryIO, Callable
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config" / "default.json"
@@ -110,8 +111,30 @@ def export_config(config: dict[str, Any], destination: Path, *, overwrite: bool 
     if destination.exists():
         _keep_previous(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    data = _json_bytes(config)
+    _atomic_write(destination, lambda fh: fh.write(data))
     return destination
+
+
+def _atomic_write(path: Path, write: Callable[[BinaryIO], None]) -> None:
+    """Writes ``path`` through a hidden sibling file, then swaps it in.
+
+    A crash or error part-way through leaves the old file (or no file) in
+    place, never a truncated one; the partial file is removed.
+    """
+    path = Path(path)
+    partial = path.with_name(f".{path.name}.partial")
+    try:
+        with partial.open("wb") as fh:
+            write(fh)
+        os.replace(partial, path)
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+
+
+def _json_bytes(value: Any) -> bytes:
+    return (json.dumps(value, indent=2) + "\n").encode("utf-8")
 
 
 def _keep_previous(path: Path) -> Path:
@@ -166,11 +189,15 @@ def create_archive(
         "wallpaperCount": len(files),
         "wallpapers": [p.name for p in files],
     }
-    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(ARCHIVE_MANIFEST, json.dumps(manifest, indent=2))
-        zf.writestr(ARCHIVE_CONFIG_NAME, json.dumps(config, indent=2))
-        for p in files:
-            zf.write(p, f"{ARCHIVE_WALLPAPER_DIR}/{p.name}")
+
+    def write(fh: BinaryIO) -> None:
+        with zipfile.ZipFile(fh, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr(ARCHIVE_MANIFEST, json.dumps(manifest, indent=2))
+            zf.writestr(ARCHIVE_CONFIG_NAME, json.dumps(config, indent=2))
+            for p in files:
+                zf.write(p, f"{ARCHIVE_WALLPAPER_DIR}/{p.name}")
+
+    _atomic_write(destination, write)
     return destination
 
 
@@ -248,11 +275,16 @@ def restore_archive(
         for p in clashes:
             _keep_previous(p)
 
-        (target_dir / ARCHIVE_CONFIG_NAME).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+        config_bytes = _json_bytes(config)
+        _atomic_write(target_dir / ARCHIVE_CONFIG_NAME, lambda fh: fh.write(config_bytes))
         for name in members:
             # Flatten deliberately: never honour a path from inside an archive.
             out = target_dir / ARCHIVE_WALLPAPER_DIR / outputs[name]
-            with zf.open(name) as src, out.open("wb") as dst:
-                shutil.copyfileobj(src, dst)
+
+            def copy(fh: BinaryIO, member: str = name) -> None:
+                with zf.open(member) as src:
+                    shutil.copyfileobj(src, fh)
+
+            _atomic_write(out, copy)
 
     return {"manifest": manifest, "config": config, "restored": len(members) + 1}

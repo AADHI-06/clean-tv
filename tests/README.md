@@ -3,7 +3,7 @@
 Tests live next to the code they cover rather than in this directory, so a
 change and its test move together.
 
-## Dashboard — `frontend/src/__tests__/` (114 tests, Vitest)
+## Dashboard — `frontend/src/__tests__/` and `frontend/scripts/` (145 tests, Vitest)
 
 ```bash
 cd frontend && npm test
@@ -21,8 +21,10 @@ cd frontend && npm test
 | `sideload.test.ts` | Laptop library manifest validation, path-escape rejection, absent/failed manifests, idempotent import, per-image failure isolation, progress reporting |
 | `adapters.test.ts` | Mock results always flagged simulated; placeholders declare no capabilities and refuse every call; factory defaults to mock |
 | `clock.test.ts` | 12/24-hour formatting including midnight and noon, greeting boundaries |
+| `auditRegressions.test.tsx`, `auditOpenItems.test.tsx`, `auditLowPriority.test.tsx` | Regressions from the December 2026 audit (see `documentation/audit-2026-12.md`) |
+| `scripts/build-sw.test.mjs`, `scripts/css-hairlines.test.mjs` | Service-worker precache list and cache name; hairline borders scale with `--u` |
 
-## Laptop manager — `laptop-manager/tests/` (77 tests, unittest)
+## Laptop manager — `laptop-manager/tests/` (101 tests, unittest)
 
 ```bash
 cd laptop-manager && python3 -m unittest discover -s tests
@@ -35,6 +37,7 @@ cd laptop-manager && python3 -m unittest discover -s tests
 | `test_icon_resolver.py` | Site normalisation, manifest/link/favicon discovery order, maskable preference, relative href resolution, broken manifests, content-type and size checks, candidate fallback, link/refresh/publish, redesign detection, a moved file, format change leaving one file, corrupt registry |
 | `test_icons.py` | Icon import naming, SVG sniffing, unknown shortcut ids, size limits, overwrite behaviour leaving no stale extension, list and clear |
 | `test_device.py` | Simulated flag on every result, refusal before connect, pre-flight storage refusal, dry-run default, honest `unsupported`, registry refusing unimplemented adapters |
+| `test_audit_regressions.py` | Regressions from the December 2026 audit (see `documentation/audit-2026-12.md`) |
 
 ## Manual verification performed
 

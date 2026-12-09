@@ -19,9 +19,11 @@ import styles from './Dashboard.module.css';
 interface Props {
   onOpenWallpapers: () => void;
   onOpenPreferences: () => void;
+  /** Open straight into the screensaver (config `startup: "screensaver"`, first launch only). */
+  startInScreensaver?: boolean;
 }
 
-export function Dashboard({ onOpenWallpapers, onOpenPreferences }: Props) {
+export function Dashboard({ onOpenWallpapers, onOpenPreferences, startInScreensaver = false }: Props) {
   const { config, adapter, currentUrl, notify, nextWallpaper, previousWallpaper, iconUrls } = useAppState();
   const now = useClock();
   const [quickOpen, setQuickOpen] = useState(false);
@@ -29,7 +31,11 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences }: Props) {
   const [exiting, setExiting] = useState(false);
 
   const overlayOpen = quickOpen || exitOpen;
-  const { idle, wake } = useIdle(config.screensaver.timeoutMinutes * 60_000, config.screensaver.enabled && !overlayOpen);
+  const { idle, wake } = useIdle(
+    config.screensaver.timeoutMinutes * 60_000,
+    config.screensaver.enabled && !overlayOpen,
+    startInScreensaver,
+  );
 
   // The screensaver unmounts the dashboard's controls, which drops focus.
   // Remember where it was and put it back on wake, so the viewer returns to

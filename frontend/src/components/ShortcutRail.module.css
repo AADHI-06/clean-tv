@@ -11,7 +11,7 @@
   height: calc(150 * var(--u));
   border-radius: calc(30 * var(--u));
   background: var(--surface-strong);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
   box-shadow: var(--shadow-soft);
   backdrop-filter: blur(calc(20 * var(--u)));
   color: var(--text);
