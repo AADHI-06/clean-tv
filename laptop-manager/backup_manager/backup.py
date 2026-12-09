@@ -115,8 +115,18 @@ def export_config(config: dict[str, Any], destination: Path, *, overwrite: bool 
 
 
 def _keep_previous(path: Path) -> Path:
+    """Copies ``path`` aside before it is replaced.
+
+    The stamp has one-second resolution, so two replacements inside the same
+    second would otherwise reuse the name and overwrite the first copy — the
+    one holding the original data. A counter keeps every copy distinct.
+    """
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     backup = path.with_name(f"{path.stem}.replaced-{stamp}{path.suffix}")
+    n = 1
+    while backup.exists():
+        backup = path.with_name(f"{path.stem}.replaced-{stamp}-{n}{path.suffix}")
+        n += 1
     shutil.copy2(path, backup)
     return backup
 
@@ -145,6 +155,10 @@ def create_archive(
         files = sorted(p for p in wallpaper_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES)
 
     destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists():
+        # --overwrite was given: the archive being replaced may be the only
+        # good copy, so it is kept alongside, exactly as restore does.
+        _keep_previous(destination)
     manifest = {
         "kind": "personal-tv-archive",
         "archiveVersion": 1,
@@ -158,6 +172,24 @@ def create_archive(
         for p in files:
             zf.write(p, f"{ARCHIVE_WALLPAPER_DIR}/{p.name}")
     return destination
+
+
+def _safe_member_name(name: str) -> str:
+    """The flattened file name an archive member restores to.
+
+    Raises for anything that is not a plain image file name: an empty name,
+    ``.``/``..``, a backslash or drive separator (which Windows would treat as
+    a path), or a suffix that is not an image.
+    """
+    base = name.rsplit("/", 1)[-1]
+    if (
+        base in {"", ".", ".."}
+        or "\\" in base
+        or ":" in base
+        or Path(base).suffix.lower() not in IMAGE_SUFFIXES
+    ):
+        raise BackupError(f"The archive holds an unsafe or unexpected entry {name!r}. Nothing was written.")
+    return base
 
 
 def restore_archive(
@@ -192,9 +224,16 @@ def restore_archive(
             raise BackupError("The archive holds an invalid configuration:\n  " + "\n  ".join(problems))
 
         planned: list[Path] = [target_dir / ARCHIVE_CONFIG_NAME]
-        members = [n for n in names if n.startswith(f"{ARCHIVE_WALLPAPER_DIR}/") and not n.endswith("/")]
+        members = sorted(n for n in names if n.startswith(f"{ARCHIVE_WALLPAPER_DIR}/") and not n.endswith("/"))
+        # Every member is checked before anything is written, so a crafted or
+        # damaged archive is refused whole instead of half-restored.
+        outputs: dict[str, str] = {}
         for name in members:
-            planned.append(target_dir / ARCHIVE_WALLPAPER_DIR / Path(name).name)
+            base = _safe_member_name(name)
+            if base in outputs.values():
+                raise BackupError(f"The archive holds two wallpapers named {base!r}. Nothing was written.")
+            outputs[name] = base
+            planned.append(target_dir / ARCHIVE_WALLPAPER_DIR / base)
 
         clashes = [p for p in planned if p.exists()]
         if clashes and not overwrite:
@@ -212,7 +251,7 @@ def restore_archive(
         (target_dir / ARCHIVE_CONFIG_NAME).write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
         for name in members:
             # Flatten deliberately: never honour a path from inside an archive.
-            out = target_dir / ARCHIVE_WALLPAPER_DIR / Path(name).name
+            out = target_dir / ARCHIVE_WALLPAPER_DIR / outputs[name]
             with zf.open(name) as src, out.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
 

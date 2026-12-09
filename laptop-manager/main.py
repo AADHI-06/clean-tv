@@ -182,7 +182,11 @@ def cmd_wallpaper_scan(args: argparse.Namespace) -> int:
 
 
 def cmd_wallpaper_import(args: argparse.Namespace) -> int:
-    report = import_images([Path(p) for p in args.files], Path(args.library), args.collection, overwrite=args.overwrite)
+    try:
+        report = import_images([Path(p) for p in args.files], Path(args.library), args.collection, overwrite=args.overwrite)
+    except ValueError as exc:
+        print(str(exc))
+        return 1
     print(f"Imported {len(report.entries)} image(s) into '{args.collection}'.")
     for s in report.skipped:
         print(f"  skipped — {s}")
@@ -332,6 +336,14 @@ def _adapter(args: argparse.Namespace):
         raise SystemExit(2)
 
 
+def _require(a, capability: DeviceCapability) -> bool:
+    """Capability check before any device call, as the dashboard does."""
+    if capability in a.capabilities():
+        return True
+    print(f"{a.display_name} does not support '{capability.value}'. Nothing was attempted.")
+    return False
+
+
 def cmd_device_list(_args: argparse.Namespace) -> int:
     print("Implemented adapters:")
     for key, name in available_adapters().items():
@@ -376,6 +388,8 @@ def cmd_device_install(args: argparse.Namespace) -> int:
 
 def cmd_device_sync(args: argparse.Namespace) -> int:
     a = _adapter(args)
+    if not _require(a, DeviceCapability.SYNC_WALLPAPERS):
+        return 1
     print(a.connect().describe())
     result = a.sync_wallpapers(args.library, dry_run=not args.apply)
     print(result.describe())
@@ -391,6 +405,8 @@ def cmd_device_push_config(args: argparse.Namespace) -> int:
             print(f"  - {p}")
         return 1
     a = _adapter(args)
+    if not _require(a, DeviceCapability.WRITE_CONFIG):
+        return 1
     print(a.connect().describe())
     result = a.push_config(str(config_path), dry_run=not args.apply)
     print(result.describe())
@@ -399,9 +415,12 @@ def cmd_device_push_config(args: argparse.Namespace) -> int:
 
 def cmd_device_relaunch(args: argparse.Namespace) -> int:
     a = _adapter(args)
+    if not _require(a, DeviceCapability.RELAUNCH):
+        return 1
     a.connect()
-    print(a.relaunch().describe())
-    return 0
+    result = a.relaunch()
+    print(result.describe())
+    return 0 if result.ok else 1
 
 
 def build_parser() -> argparse.ArgumentParser:

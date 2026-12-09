@@ -1,3 +1,4 @@
+import { readBlobBytes } from './blobs';
 import { getIconBlob, setIcon } from './storage';
 
 /**
@@ -113,8 +114,30 @@ export async function readIconManifest(fetchImpl: typeof fetch = fetch): Promise
   }
 }
 
+const SHA256_HEX = /^[0-9a-f]{64}$/i;
+
+/**
+ * SHA-256 of a blob as lowercase hex, or null when this browser cannot say.
+ * `crypto.subtle` exists only in secure contexts, and a television loading
+ * the dashboard from `http://<LAN address>` is not one, so verification is
+ * best effort rather than a requirement.
+ */
+export async function sha256Hex(blob: Blob): Promise<string | null> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return null;
+  try {
+    const digest = await subtle.digest('SHA-256', await readBlobBytes(blob));
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Downloads any icon whose published hash differs from the stored one.
+ * When the browser can hash, the bytes must match the published SHA-256
+ * before they are stored and the hash recorded; otherwise a stale or
+ * half-written response would be remembered as current and never retried.
  * A single failure never blocks the rest.
  */
 export async function syncIcons(
@@ -138,6 +161,13 @@ export async function syncIcons(
         continue;
       }
       const blob = await res.blob();
+      if (SHA256_HEX.test(item.sha256)) {
+        const actual = await sha256Hex(blob);
+        if (actual !== null && actual !== item.sha256.toLowerCase()) {
+          summary.failed.push(`${item.shortcut}: downloaded file does not match the published hash`);
+          continue;
+        }
+      }
       const file = new File([blob], item.file, { type: blob.type || guessType(item.file) });
       const stored = await setIcon(item.shortcut, file);
       if (!stored.ok) {

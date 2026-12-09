@@ -63,13 +63,19 @@ export function WallpaperManager({ onBack }: { onBack: () => void }) {
       setBusy(true);
       const target = activeCollection ?? 'personal';
       let added = 0;
-      for (const file of Array.from(files)) {
-        const res = await store.addWallpaper(file, target);
-        if (res.ok) added++;
-        else notify('warn', res.error ?? 'A file could not be added.');
+      try {
+        for (const file of Array.from(files)) {
+          const res = await store.addWallpaper(file, target);
+          if (res.ok) added++;
+          else notify('warn', res.error ?? 'A file could not be added.');
+        }
+      } catch {
+        notify('error', 'Wallpaper storage is unavailable; nothing more was added.');
+      } finally {
+        // Always release the toolbar, even when storage fails outright.
+        await refreshLibrary();
+        setBusy(false);
       }
-      await refreshLibrary();
-      setBusy(false);
       if (added > 0) notify('info', `Added ${added} wallpaper${added === 1 ? '' : 's'}.`);
     },
     [activeCollection, notify, refreshLibrary],
@@ -93,13 +99,20 @@ export function WallpaperManager({ onBack }: { onBack: () => void }) {
   const importLibrary = useCallback(async () => {
     if (!manifest) return;
     setBusy(true);
-    const summary = await importFromManifest(manifest, {
-      existingCollections: collections,
-      onProgress: (p) => setImporting(`${p.done} of ${p.total} — ${p.current}`),
-    });
-    setImporting(null);
-    await refreshLibrary();
-    setBusy(false);
+    let summary;
+    try {
+      summary = await importFromManifest(manifest, {
+        existingCollections: collections,
+        onProgress: (p) => setImporting(`${p.done} of ${p.total} — ${p.current}`),
+      });
+    } catch {
+      notify('error', 'The laptop library could not be imported: wallpaper storage is unavailable.');
+      return;
+    } finally {
+      setImporting(null);
+      await refreshLibrary();
+      setBusy(false);
+    }
     const parts = [`Imported ${summary.imported}`];
     if (summary.skipped > 0) parts.push(`${summary.skipped} already here`);
     if (summary.failed.length > 0) parts.push(`${summary.failed.length} failed`);
@@ -261,8 +274,17 @@ export function WallpaperManager({ onBack }: { onBack: () => void }) {
                       group="selection"
                       variant="ghost"
                       onSelect={async () => {
-                        await store.moveWallpaper(selected.id, c.id);
+                        try {
+                          await store.moveWallpaper(selected.id, c.id);
+                        } catch {
+                          notify('error', 'The wallpaper could not be moved.');
+                          return;
+                        }
                         await refreshLibrary();
+                        // Keep the selection truthful: it now lives in c. If
+                        // the gallery is filtered to another collection it is
+                        // no longer on screen, so let the selection go.
+                        setSelected(activeCollection && activeCollection !== c.id ? null : { ...selected, collectionId: c.id });
                         notify('info', `Moved to ${c.name}.`);
                       }}
                     >

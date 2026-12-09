@@ -102,9 +102,30 @@ def ensure_collections(root: Path) -> list[Path]:
     return made
 
 
+def is_valid_collection_name(name: str) -> bool:
+    """A collection is one folder directly inside the library.
+
+    Anything that would resolve elsewhere (``..``, a path separator, a drive)
+    or that the library scan ignores (a hidden name) is rejected, so an import
+    can neither write outside the library nor land where it is never found.
+    """
+    return (
+        bool(name)
+        and name.strip() == name
+        and name not in {".", ".."}
+        and not name.startswith(".")
+        and not any(ch in name for ch in '/\\:*?"<>|')
+    )
+
+
 def import_images(sources: list[Path], root: Path, collection: str, *, overwrite: bool = False) -> LibraryReport:
     """Copies images into a collection. Existing names are kept unless
     ``overwrite`` is set; a clash is reported, not silently resolved."""
+    if not is_valid_collection_name(collection):
+        raise ValueError(
+            f"{collection!r} is not a usable collection name: use a single folder name "
+            "without slashes, '..' or a leading dot."
+        )
     root = Path(root)
     target = root / collection
     target.mkdir(parents=True, exist_ok=True)

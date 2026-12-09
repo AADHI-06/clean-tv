@@ -35,6 +35,11 @@ are what keeps a prototype from quietly lying:
   factory defaults to the mock adapter and only switches on an explicit build
   flag or `?platform=` override.
 
+Calls that are not driven by a visible, already-gated control go through
+`callIfCapable(adapter, capability, call)`, which returns `unsupported`
+without invoking the method when the capability is false, and turns a thrown
+exception into an `error` result.
+
 The consequence for the UI is that "Netflix" and "HDMI 1" are visibly present
 but honestly inert: selecting one shows a message naming what is missing.
 
@@ -120,10 +125,16 @@ Nothing in this path uninstalls anything or deletes configuration or wallpapers.
 * **Weather** — a failure never blocks startup; the widget shows the last
   cached reading with its age, or hides itself when unconfigured.
 * **Render crash** — an error boundary shows a readable screen with Retry and
-  Restart, and states that wallpapers and settings are untouched. Automatic
-  reload is rate-limited to once a minute so a crash on boot cannot loop.
+  Restart, and states that wallpapers and settings are untouched. Nothing
+  reloads automatically, so a crash on boot cannot loop; Restart happens only
+  when pressed. The screen handles arrow keys itself (the focus provider is
+  inside the boundary and gone once it trips), so both buttons are reachable
+  from a remote.
 * **Offline** — a service worker precaches the built shell, so a set that is
-  unplugged from the network still starts.
+  unplugged from the network still starts. A published wallpaper library is
+  deliberately *not* precached (it is imported into IndexedDB on request),
+  and the cache name is derived from the build's bytes so each new build
+  replaces the previous cache instead of accumulating old assets.
 
 ## App icons
 

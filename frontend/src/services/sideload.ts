@@ -68,11 +68,14 @@ export function validateManifest(body: unknown): ManifestResult {
   const items: ManifestItem[] = Array.isArray(raw.items)
     ? raw.items
         .filter((i: any) => i && typeof i.file === 'string' && typeof i.collection === 'string')
-        // Reject anything trying to climb out of the published folder.
-        .filter((i: any) => !i.file.includes('..') && !i.file.startsWith('/'))
+        // Reject anything trying to climb out of the published folder. Both
+        // parts end up in the fetched URL, so both are checked.
+        .filter((i: any) => !i.file.includes('..') && !i.file.startsWith('/') && isSafeCollection(i.collection))
         .map((i: any) => ({ file: i.file, collection: i.collection, size: typeof i.size === 'number' ? i.size : undefined }))
     : [];
-  const collections: string[] = Array.isArray(raw.collections) ? raw.collections.filter((c: any) => typeof c === 'string') : [];
+  const collections: string[] = Array.isArray(raw.collections)
+    ? raw.collections.filter((c: any) => typeof c === 'string' && isSafeCollection(c))
+    : [];
   return {
     status: 'ok',
     manifest: {
@@ -83,6 +86,11 @@ export function validateManifest(body: unknown): ManifestResult {
       items,
     },
   };
+}
+
+/** A collection is one folder name: never empty, never `.`/`..`, no separators. */
+export function isSafeCollection(name: string): boolean {
+  return name.trim() !== '' && name !== '.' && name !== '..' && !/[\\/]/.test(name);
 }
 
 export interface ImportProgress {

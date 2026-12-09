@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
+import { callIfCapable } from '../adapters';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FocusButton } from '../components/FocusButton';
 import { useAppState } from '../hooks/useAppState';
 import { ROOT_LAYER, useBackHandler, useFocusContext } from '../hooks/useFocus';
 import { useEffect } from 'react';
+import { readBlobText } from '../services/blobs';
 import { backupFilename, buildBackup, downloadJson, parseBackup } from '../services/backup';
 import { defaultConfig } from '../services/config';
 import * as store from '../services/storage';
@@ -20,6 +22,9 @@ export function Preferences({ onBack }: { onBack: () => void }) {
   const [iconTarget, setIconTarget] = useState<string | null>(null);
   const [pendingImport, setPendingImport] = useState<ReturnType<typeof parseBackup> | null>(null);
   const [pendingReset, setPendingReset] = useState(false);
+  const [importBusy, setImportBusy] = useState(false);
+  /** Synchronous re-entry guard: a second OK can arrive before React re-renders the disabled button. */
+  const importRunning = useRef(false);
   const [usage, setUsage] = useState<string>('—');
   const [startup, setStartup] = useState<string>('Checking…');
 
@@ -38,7 +43,7 @@ export function Preferences({ onBack }: { onBack: () => void }) {
           ? 'Not reported by this platform'
           : `${(u.usageBytes / 1048576).toFixed(1)} MB used${u.quotaBytes ? ` of ~${(u.quotaBytes / 1048576).toFixed(0)} MB available` : ''}`,
       );
-      const s = await adapter.getStartupIntegrationStatus();
+      const s = await callIfCapable(adapter, 'startupIntegration', () => adapter.getStartupIntegrationStatus());
       setStartup(
         s.status === 'ok'
           ? s.value.note
@@ -59,7 +64,7 @@ export function Preferences({ onBack }: { onBack: () => void }) {
   const onImportFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      const text = await file.text();
+      const text = await readBlobText(file);
       const parsed = parseBackup(text);
       if (!parsed.ok) {
         notify('error', parsed.issues[0] ?? 'That file is not a valid backup.');
@@ -72,11 +77,17 @@ export function Preferences({ onBack }: { onBack: () => void }) {
   };
 
   const applyImport = async () => {
-    if (!pendingImport?.backup) return;
+    if (!pendingImport?.backup || importRunning.current) return;
+    importRunning.current = true;
+    setImportBusy(true);
     replaceConfig(pendingImport.backup.config);
-    // Collections are additive: an import never deletes wallpapers already here.
-    for (const c of pendingImport.backup.collections) {
-      if (!collections.some((x) => x.id === c.id)) await store.putCollection(c);
+    try {
+      // Collections are additive: an import never deletes wallpapers already here.
+      for (const c of pendingImport.backup.collections) {
+        if (!collections.some((x) => x.id === c.id)) await store.putCollection(c);
+      }
+    } catch {
+      notify('warn', 'Settings restored, but some collections could not be saved to this device.');
     }
     await refreshLibrary();
     const skipped = pendingImport.backup.wallpaperMeta.filter((m) => !wallpapers.some((w) => w.id === m.id)).length;
@@ -88,6 +99,8 @@ export function Preferences({ onBack }: { onBack: () => void }) {
     );
     if (pendingImport.issues.length > 0) notify('warn', `Adjusted during import: ${pendingImport.issues[0]}`);
     setPendingImport(null);
+    setImportBusy(false);
+    importRunning.current = false;
   };
 
   const toggle = (label: string, id: string, value: string, onSelect: () => void, group: string) => (
@@ -305,6 +318,7 @@ export function Preferences({ onBack }: { onBack: () => void }) {
           message={`This backup was created ${new Date(pendingImport.backup!.createdAt).toLocaleString()}. Your current settings will be replaced. Wallpaper images already on this device are kept.`}
           note={pendingImport.issues[0]}
           confirmLabel="Import"
+          busy={importBusy}
           onCancel={() => setPendingImport(null)}
           onConfirm={applyImport}
         />

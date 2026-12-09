@@ -67,6 +67,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const dismissNotice = useCallback((id: number) => setNotices((n) => n.filter((x) => x.id !== id)), []);
 
   const playlist = useRef<Playlist>(new Playlist([], initial.config.wallpaper.mode));
+  /** Consecutive wallpapers found missing from storage. Bounds the skip-forward
+   *  so a library whose images are all gone does not spin through IndexedDB. */
+  const missingStreak = useRef(0);
 
   useEffect(() => {
     void adapter.init();
@@ -116,6 +119,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   }, [config.wallpaper.mode]);
 
   useEffect(() => {
+    missingStreak.current = 0;
     playlist.current.setItems(visible.map((w) => w.id));
     const wanted = currentId && visible.some((w) => w.id === currentId) ? currentId : playlist.current.currentId();
     if (wanted && wanted !== currentId) setCurrentId(wanted);
@@ -141,6 +145,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         if (!loaded) {
+          missingStreak.current += 1;
+          if (missingStreak.current >= Math.max(1, playlist.current.size())) {
+            // Every wallpaper has been tried and none could be read: stop
+            // here instead of cycling forever. The next library change or
+            // rotation tick tries again.
+            setWallpaperError('None of the stored wallpapers could be read.');
+            setCurrentUrl(null);
+            return;
+          }
           setWallpaperError('This wallpaper is missing from storage and was skipped.');
           // Skip forward rather than sitting on a broken image.
           const next = playlist.current.next();
@@ -149,6 +162,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           return;
         }
         release = loaded.release;
+        missingStreak.current = 0;
         setWallpaperError(null);
         setCurrentUrl(loaded.url);
       } catch {

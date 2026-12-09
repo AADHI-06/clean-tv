@@ -146,24 +146,46 @@ def publish(icon_dir: Path, target: Path) -> dict:
     """Copies the icons the dashboard should fetch, with a manifest.
 
     The manifest carries each icon's SHA-256, which is how the dashboard knows
-    an icon changed without downloading it again.
+    an icon changed without downloading it again. The hash is computed from
+    the bytes actually being published rather than copied from the registry,
+    so a file replaced by hand after it was linked can never be announced
+    under its old hash (the dashboard would then keep the stale icon).
+
+    Icons staged by hand with ``icon import`` have no registry entry; they
+    are published too, since staging them has no other purpose.
     """
+    import hashlib
+
+    from wallpaper_manager.icons import list_icons
+
     icon_dir = Path(icon_dir)
     target = Path(target)
     sources = load_registry(icon_dir)
 
-    target.mkdir(parents=True, exist_ok=True)
-    items = []
-    missing = []
+    chosen: dict[str, tuple[Path, str | None, str]] = {}
+    missing: list[str] = []
     for shortcut, source in sorted(sources.items()):
         src = icon_dir / source.file
-        if not src.is_file():
+        if src.is_file():
+            chosen[shortcut] = (src, source.url, source.updatedAt)
+        else:
             missing.append(shortcut)
-            continue
-        (target / source.file).write_bytes(src.read_bytes())
-        items.append(
-            {"shortcut": shortcut, "file": source.file, "sha256": source.sha256, "url": source.url, "updatedAt": source.updatedAt}
-        )
+    for shortcut, path in list_icons(icon_dir).items():
+        if shortcut not in chosen:
+            stamp = datetime.fromtimestamp(path.stat().st_mtime).astimezone().isoformat(timespec="seconds")
+            chosen[shortcut] = (path, None, stamp)
+            if shortcut in missing:
+                missing.remove(shortcut)
+
+    target.mkdir(parents=True, exist_ok=True)
+    items = []
+    for shortcut, (src, url, updated) in sorted(chosen.items()):
+        data = src.read_bytes()
+        (target / src.name).write_bytes(data)
+        item = {"shortcut": shortcut, "file": src.name, "sha256": hashlib.sha256(data).hexdigest(), "updatedAt": updated}
+        if url:
+            item["url"] = url
+        items.append(item)
 
     manifest = {
         "kind": "personal-tv-icon-manifest",

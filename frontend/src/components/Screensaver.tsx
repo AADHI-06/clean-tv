@@ -24,11 +24,24 @@ export function Screensaver({ config, url, onDismiss }: Props) {
   }, []);
 
   useEffect(() => {
-    // Any remote or pointer activity leaves the screensaver.
-    const handler = () => onDismiss();
-    const events: (keyof WindowEventMap)[] = ['keydown', 'pointerdown', 'wheel'];
-    events.forEach((e) => window.addEventListener(e, handler, { passive: true }));
-    return () => events.forEach((e) => window.removeEventListener(e, handler));
+    // Any remote or pointer activity leaves the screensaver. The press that
+    // wakes the screen is consumed here (capture phase, before the focus
+    // provider's own listener), so it does not also act on the dashboard —
+    // Back used to raise a stray notice, and OK could select a control the
+    // viewer could not see.
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      onDismiss();
+    };
+    const onPointer = () => onDismiss();
+    const pointerEvents: (keyof WindowEventMap)[] = ['pointerdown', 'wheel'];
+    window.addEventListener('keydown', onKey, { capture: true });
+    pointerEvents.forEach((e) => window.addEventListener(e, onPointer, { passive: true }));
+    return () => {
+      window.removeEventListener('keydown', onKey, { capture: true });
+      pointerEvents.forEach((e) => window.removeEventListener(e, onPointer));
+    };
   }, [onDismiss]);
 
   const positions = [
