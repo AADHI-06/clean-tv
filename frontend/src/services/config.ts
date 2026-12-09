@@ -66,6 +66,15 @@ function num(v: unknown, lo: number, hi: number, fallback: number, label: string
   return v;
 }
 
+/** A whole number in range. The schema says integer, so 1.5 is rounded rather than passed on. */
+function int(v: unknown, lo: number, hi: number, fallback: number, label: string, issues: Issue[]): number {
+  const n = num(v, lo, hi, fallback, label, issues);
+  if (Number.isInteger(n)) return n;
+  const rounded = Math.min(hi, Math.max(lo, Math.round(n)));
+  issues.push(`${label}: ${n} is not a whole number, using ${rounded}`);
+  return rounded;
+}
+
 function oneOf<T extends string>(v: unknown, allowed: readonly T[], fallback: T, label: string, issues: Issue[]): T {
   if (typeof v === 'string' && (allowed as readonly string[]).includes(v)) return v as T;
   if (v !== undefined) issues.push(`${label}: "${String(v)}" not recognised, using "${fallback}"`);
@@ -169,7 +178,7 @@ function normaliseShortcuts(v: unknown, issues: Issue[]): AppShortcutConfig[] {
       label: typeof r.label === 'string' && r.label.trim() ? r.label : id,
       kind,
       appId: kind === 'app' ? r.appId : undefined,
-      hdmiPort: kind === 'hdmi' ? num(r.hdmiPort, 1, 8, 1, `shortcut ${id}.hdmiPort`, issues) : undefined,
+      hdmiPort: kind === 'hdmi' ? int(r.hdmiPort, 1, 8, 1, `shortcut ${id}.hdmiPort`, issues) : undefined,
       enabled: bool(r.enabled, true),
     });
   }

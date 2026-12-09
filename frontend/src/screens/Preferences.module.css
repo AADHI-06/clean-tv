@@ -9,7 +9,7 @@
 .sub { margin: calc(8 * var(--u)) 0 calc(32 * var(--u)); font-size: calc(21 * var(--u)); color: var(--text-dim); }
 
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(520 * var(--u)), 1fr)); gap: calc(28 * var(--u)); }
-.card { padding: calc(32 * var(--u)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.card { padding: calc(32 * var(--u)); background: var(--surface); border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u))); border-radius: var(--radius-lg); }
 .h2 { margin: 0 0 calc(18 * var(--u)); font-size: calc(28 * var(--u)); font-weight: 400; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: calc(16 * var(--u)); padding: calc(12 * var(--u)) 0; }
 .label { font-size: calc(22 * var(--u)); color: var(--text-dim); }
@@ -33,7 +33,7 @@
   height: calc(52 * var(--u));
   border-radius: calc(12 * var(--u));
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border); border-width: max(1px, calc(1 * var(--u)));
   display: grid;
   place-items: center;
   overflow: hidden;

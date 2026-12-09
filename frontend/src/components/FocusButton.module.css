@@ -5,7 +5,7 @@
   gap: calc(10 * var(--u));
   border-radius: var(--radius-md);
   transition: transform 180ms var(--ease), background-color 180ms var(--ease), border-color 180ms var(--ease);
-  border: 1px solid transparent;
+  border: 1px solid transparent; border-width: max(1px, calc(1 * var(--u)));
 }
 .base[data-focused='true'] { transform: scale(1.04); }
 

@@ -2,7 +2,7 @@
 
 ## Requirements
 
-* Node.js 18 or newer (developed on 22) and npm
+* Node.js 20 or newer (developed on 22) and npm; Vitest 4 needs Node 20+
 * Python 3.10 or newer (developed on 3.13) — standard library only
 
 ## Dashboard

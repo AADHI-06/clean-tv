@@ -22,7 +22,9 @@ from typing import Callable
 from urllib.parse import urljoin, urlparse
 from urllib.request import Request, urlopen
 
-USER_AGENT = "PersonalTV-IconResolver/1.0 (+local dashboard; respects robots and site terms)"
+# Honest about what it does: one request per icon, made when the owner asks.
+# It does not read robots.txt, so it must not claim to.
+USER_AGENT = "PersonalTV-IconResolver/1.0 (+personal dashboard; fetches a site's own icon on the owner's request)"
 MAX_ICON_BYTES = 2 * 1024 * 1024
 MAX_DOC_BYTES = 1 * 1024 * 1024
 TIMEOUT = 15

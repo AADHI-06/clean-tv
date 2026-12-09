@@ -55,13 +55,13 @@ The television is more important than any feature here. This project:
 cd frontend
 npm install
 npm run dev            # http://localhost:5173
-npm test               # 134 unit tests
+npm test               # 145 unit tests
 npm run build          # production build into frontend/dist
 
 # Laptop manager (no third-party packages required)
 cd ../laptop-manager
 python3 main.py --help
-python3 -m unittest discover -s tests   # 94 tests
+python3 -m unittest discover -s tests   # 101 tests
 ```
 
 Open the dashboard, choose **Change / Add Wallpaper**, and add a few images;
@@ -94,6 +94,7 @@ personal-tv/
 * [deployment.md](documentation/deployment.md) — getting a build onto a device, safely
 * [hardware_requirements.md](documentation/hardware_requirements.md) — what is still missing and why
 * [audit-2026-12.md](documentation/audit-2026-12.md) — pre-deployment audit: findings, fixes, open items
+* [laptop-testing.md](documentation/laptop-testing.md) — what to check on the laptop before the TVs
 
 ## Adding wallpapers from the laptop
 
