@@ -24,7 +24,7 @@ cd frontend && npm test
 | `auditRegressions.test.tsx`, `auditOpenItems.test.tsx`, `auditLowPriority.test.tsx` | Regressions from the December 2026 audit (see `documentation/audit-2026-12.md`) |
 | `scripts/build-sw.test.mjs`, `scripts/css-hairlines.test.mjs` | Service-worker precache list and cache name; hairline borders scale with `--u` |
 
-## Laptop manager — `laptop-manager/tests/` (101 tests, unittest)
+## Laptop manager — `laptop-manager/tests/` (103 tests, unittest)
 
 ```bash
 cd laptop-manager && python3 -m unittest discover -s tests
@@ -34,7 +34,7 @@ cd laptop-manager && python3 -m unittest discover -s tests
 |---|---|
 | `test_backup.py` | Schema validation of the shipped default and of broken variants, archive contents, overwrite refusal and backup-before-replace, restore round trip, foreign zips, path traversal |
 | `test_wallpapers.py` | Magic-byte sniffing vs extension, collection creation, scanning and skip reporting, import duplicate/oversize/non-image handling, export, publishing and manifest contents, overwrite refusal, stale-file reporting |
-| `test_icon_resolver.py` | Site normalisation, manifest/link/favicon discovery order, maskable preference, relative href resolution, broken manifests, content-type and size checks, candidate fallback, link/refresh/publish, redesign detection, a moved file, format change leaving one file, corrupt registry |
+| `test_icon_resolver.py` | Site normalisation, manifest/link/favicon discovery order, plain logo preferred over maskable and monochrome, large pages read from their head, relative href resolution, broken manifests, content-type and size checks, candidate fallback, link/refresh/publish, redesign detection, a moved file, format change leaving one file, corrupt registry |
 | `test_icons.py` | Icon import naming, SVG sniffing, unknown shortcut ids, size limits, overwrite behaviour leaving no stale extension, list and clear |
 | `test_device.py` | Simulated flag on every result, refusal before connect, pre-flight storage refusal, dry-run default, honest `unsupported`, registry refusing unimplemented adapters |
 | `test_audit_regressions.py` | Regressions from the December 2026 audit (see `documentation/audit-2026-12.md`) |

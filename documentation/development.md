@@ -30,7 +30,7 @@ by accident.
 
 ```bash
 cd frontend && npm test                               # 145 tests
-cd laptop-manager && python3 -m unittest discover -s tests   # 101 tests
+cd laptop-manager && python3 -m unittest discover -s tests   # 103 tests
 ```
 
 Covered: configuration defaults, repair and persistence; slideshow ordering in

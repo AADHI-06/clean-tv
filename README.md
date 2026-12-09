@@ -61,7 +61,7 @@ npm run build          # production build into frontend/dist
 # Laptop manager (no third-party packages required)
 cd ../laptop-manager
 python3 main.py --help
-python3 -m unittest discover -s tests   # 101 tests
+python3 -m unittest discover -s tests   # 103 tests
 ```
 
 Open the dashboard, choose **Change / Add Wallpaper**, and add a few images;

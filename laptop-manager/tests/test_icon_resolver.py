@@ -75,13 +75,33 @@ class Discovery(unittest.TestCase):
 
     def test_prefers_the_sites_own_web_app_manifest(self):
         got = discover_candidates("brand.test", opener_for(self._pages()))
-        self.assertEqual(got[0].url, "https://brand.test/icons/large-512.png")
         self.assertEqual(got[0].origin, "manifest")
 
-    def test_prefers_a_maskable_icon_over_a_plain_one(self):
+    def test_prefers_the_plain_logo_over_a_maskable_one(self):
+        # The owner wants the logo exactly as the app publishes it; a maskable
+        # icon is padded and full-bleed for launcher cropping.
         got = discover_candidates("brand.test", opener_for(self._pages()))
         urls = [c.url for c in got]
-        self.assertLess(urls.index("https://brand.test/icons/large-512.png"), urls.index("https://brand.test/icons/small-96.png"))
+        self.assertLess(urls.index("https://brand.test/icons/small-96.png"), urls.index("https://brand.test/icons/large-512.png"))
+
+    def test_monochrome_comes_last_among_manifest_icons(self):
+        manifest = b"""{"icons":[
+          {"src":"/mono.png","sizes":"512x512","purpose":"monochrome"},
+          {"src":"/mask.png","sizes":"512x512","purpose":"maskable"},
+          {"src":"/plain.png","sizes":"192x192","purpose":"any"}
+        ]}"""
+        pages = {
+            "https://brand.test/": (b'<html><head><link rel="manifest" href="/m.json"></head></html>', "text/html"),
+            "https://brand.test/m.json": (manifest, "application/json"),
+        }
+        urls = [c.url for c in discover_candidates("brand.test", opener_for(pages))]
+        self.assertEqual(urls[:3], ["https://brand.test/plain.png", "https://brand.test/mask.png", "https://brand.test/mono.png"])
+
+    def test_a_page_over_a_megabyte_is_read_from_its_head(self):
+        big = b'<html><head><link rel="apple-touch-icon" href="/t.png" sizes="180x180"></head><body>' + b"x" * (3 * 1024 * 1024) + b"</body></html>"
+        pages = {"https://brand.test/": (big, "text/html")}
+        got = discover_candidates("brand.test", opener_for(pages))
+        self.assertEqual(got[0].url, "https://brand.test/t.png")
 
     def test_falls_back_to_link_tags_when_there_is_no_manifest(self):
         pages = {"https://brand.test/": (b'<html><head><link rel="apple-touch-icon" href="/t.png" sizes="180x180"></head></html>', "text/html")}
