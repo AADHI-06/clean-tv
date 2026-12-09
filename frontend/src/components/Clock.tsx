@@ -1,5 +1,5 @@
 import { CSSProperties } from 'react';
-import '@fontsource/barlow-condensed/latin-200.css';
+import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-400.css';
 import { formatDateLine, timeParts, useClock } from '../hooks/useClock';
 import { ClockFormat } from '../types';

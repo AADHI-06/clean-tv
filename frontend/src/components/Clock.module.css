@@ -18,7 +18,7 @@
 .time { display: inline-flex; align-items: baseline; gap: calc(14 * var(--u) * var(--s)); }
 .digits {
   font-size: calc(220 * var(--u) * var(--s));
-  font-weight: 200;
+  font-weight: 500;
   letter-spacing: calc(2 * var(--u) * var(--s));
   font-variant-numeric: tabular-nums;
 }
