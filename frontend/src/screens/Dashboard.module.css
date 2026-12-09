@@ -10,13 +10,6 @@
 
 .top { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(40 * var(--u)); }
 .greetBlock { max-width: 55%; }
-.greeting {
-  margin: 0;
-  font-size: calc(62 * var(--u));
-  font-weight: 200;
-  letter-spacing: calc(-1 * var(--u));
-  text-shadow: 0 calc(2 * var(--u)) calc(24 * var(--u)) rgba(0, 0, 0, 0.55);
-}
 .clockBlock[data-position='top-left'] { order: -1; }
 .clockBlock[data-position='center'] { position: absolute; left: 50%; transform: translateX(-50%); }
 

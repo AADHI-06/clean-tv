@@ -115,6 +115,7 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences, startInScreensa
       showDate={config.clock.showDate}
       fontScale={config.clock.fontScale}
       align={config.clock.position === 'top-left' ? 'left' : config.clock.position === 'center' ? 'center' : 'right'}
+      greeting={greetingFor(now, config.greetingName)}
     />
   );
 
@@ -125,7 +126,6 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences, startInScreensa
       <div className={styles.grid}>
         <header className={styles.top}>
           <div className={styles.greetBlock}>
-            <h1 className={styles.greeting}>{greetingFor(now, config.greetingName)}</h1>
             <WeatherWidget config={config.weather} />
           </div>
           <div className={styles.clockBlock} data-position={config.clock.position}>

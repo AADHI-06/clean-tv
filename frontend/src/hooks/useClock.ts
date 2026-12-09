@@ -28,16 +28,26 @@ export function useClock(): Date {
   return now;
 }
 
-export function formatTime(d: Date, format: '12h' | '24h'): string {
+/** The time split for display: digits, and AM/PM shown smaller beside them (12-hour only). */
+export function timeParts(d: Date, format: '12h' | '24h'): { digits: string; period: 'AM' | 'PM' | null } {
   const h24 = d.getHours();
   const m = String(d.getMinutes()).padStart(2, '0');
-  if (format === '24h') return `${String(h24).padStart(2, '0')}:${m}`;
+  if (format === '24h') return { digits: `${String(h24).padStart(2, '0')}:${m}`, period: null };
   const h = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${String(h).padStart(2, '0')}:${m} ${h24 < 12 ? 'AM' : 'PM'}`;
+  return { digits: `${h}:${m}`, period: h24 < 12 ? 'AM' : 'PM' };
 }
 
-export function formatDate(d: Date): string {
-  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+export function formatTime(d: Date, format: '12h' | '24h'): string {
+  const { digits, period } = timeParts(d, format);
+  return period ? `${digits} ${period}` : digits;
+}
+
+/** Weekday and "22 October" (day before month), in the viewer's language. */
+export function dateParts(d: Date): { weekday: string; dayMonth: string } {
+  return {
+    weekday: d.toLocaleDateString(undefined, { weekday: 'long' }),
+    dayMonth: `${d.getDate()} ${d.toLocaleDateString(undefined, { month: 'long' })}`,
+  };
 }
 
 export function greetingFor(d: Date, name: string | null): string {
