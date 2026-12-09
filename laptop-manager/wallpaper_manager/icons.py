@@ -76,9 +76,14 @@ def import_icon(source: Path, icon_dir: Path, shortcut_id: str, *, overwrite: bo
     if existing and not overwrite:
         report.skipped.append(f"{shortcut_id}: an icon is already staged (use --overwrite to replace)")
         return report
+    # Copy first, remove the old file(s) second. Deleting first would destroy
+    # the only copy when the source *is* the staged icon (re-importing it with
+    # --overwrite), and would leave no icon at all if the copy failed.
+    staging = icon_dir / f".{shortcut_id}.importing"
+    shutil.copy2(source, staging)
     for p in existing:
         p.unlink()
-    shutil.copy2(source, dest)
+    staging.replace(dest)
     report.imported.append(dest)
     return report
 

@@ -23,7 +23,15 @@ export function WeatherWidget({ config }: { config: WeatherConfig }) {
   const [state, setState] = useState<WeatherState>({ status: 'disabled' });
   const mounted = useRef(true);
 
-  useEffect(() => () => { mounted.current = false; }, []);
+  // Set on every mount, not only at construction: React StrictMode (used in
+  // main.tsx) mounts, unmounts and remounts in development, and a flag that
+  // stayed false after that first unmount silently discarded every reading.
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!config.enabled) {

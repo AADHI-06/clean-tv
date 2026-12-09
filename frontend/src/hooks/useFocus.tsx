@@ -70,7 +70,11 @@ export function FocusProvider({ children }: { children: React.ReactNode }) {
     setFocusId((cur) => {
       if (reg.layer !== activeLayerRef.current) return cur;
       if (cur && registry.current.get(cur)?.layer === activeLayerRef.current) return cur;
-      requestAnimationFrame(() => applyDomFocus(reg.id));
+      // Apply whatever focus the state holds by the next frame, not reg.id:
+      // a later focus() in the same commit (restoring focus after the
+      // screensaver, say) must win, and moving the DOM to reg.id here would
+      // fire its onFocus and steal focus back.
+      requestAnimationFrame(() => applyDomFocus(focusIdRef.current));
       return reg.id;
     });
     return () => {

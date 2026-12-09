@@ -29,8 +29,8 @@ by accident.
 ## Tests
 
 ```bash
-cd frontend && npm test                               # 114 tests
-cd laptop-manager && python3 -m unittest discover -s tests   # 77 tests
+cd frontend && npm test                               # 134 tests
+cd laptop-manager && python3 -m unittest discover -s tests   # 94 tests
 ```
 
 Covered: configuration defaults, repair and persistence; slideshow ordering in
@@ -41,8 +41,14 @@ rules; adapter honesty; clock formatting and greeting boundaries. On the Python
 side: schema validation, archive round trips, overwrite protection, path
 traversal, image sniffing, library import/export and mock device behaviour.
 
-What is *not* covered by automated tests: React component rendering (there is
-no component test harness here) and anything requiring hardware. The dashboard
+`src/__tests__/auditRegressions.test.tsx` and `auditOpenItems.test.tsx` render a few components with plain
+`react-dom` in jsdom (crash screen, weather widget under StrictMode, the
+screensaver wake path through `<App />`) — no testing library was added.
+`scripts/build-sw.test.mjs` runs the service-worker build script against a
+fake `dist/`; it is plain JS because the frontend has no `@types/node`.
+
+What is *not* covered by automated tests: most React component rendering and
+anything requiring hardware. The dashboard
 was instead verified in a headless Chromium at 1920×1080 and 3840×2160 —
 remote navigation, the exit dialog's focus trap and restoration, screensaver
 activation and dismissal, weather failure with the API blocked, and an offline

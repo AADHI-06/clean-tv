@@ -1,6 +1,6 @@
 import { ImageIcon, Undo2 } from 'lucide-react';
-import { useCallback, useState } from 'react';
-import { AdapterResult, LogicalAppId } from '../adapters';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AdapterResult, callIfCapable, LogicalAppId } from '../adapters';
 import { Clock } from '../components/Clock';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { FocusButton } from '../components/FocusButton';
@@ -11,7 +11,7 @@ import { WallpaperBackground } from '../components/WallpaperBackground';
 import { WeatherWidget } from '../components/WeatherWidget';
 import { useAppState } from '../hooks/useAppState';
 import { greetingFor, useClock } from '../hooks/useClock';
-import { ROOT_LAYER, useBackHandler } from '../hooks/useFocus';
+import { ROOT_LAYER, useBackHandler, useFocusContext } from '../hooks/useFocus';
 import { useIdle } from '../hooks/useIdle';
 import { AppShortcutConfig } from '../types';
 import styles from './Dashboard.module.css';
@@ -30,6 +30,19 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences }: Props) {
 
   const overlayOpen = quickOpen || exitOpen;
   const { idle, wake } = useIdle(config.screensaver.timeoutMinutes * 60_000, config.screensaver.enabled && !overlayOpen);
+
+  // The screensaver unmounts the dashboard's controls, which drops focus.
+  // Remember where it was and put it back on wake, so the viewer returns to
+  // the tile they left rather than the first one on screen.
+  const { focusId, focus } = useFocusContext();
+  const resumeFocusId = useRef<string | null>(null);
+  useEffect(() => {
+    if (!idle && focusId) resumeFocusId.current = focusId;
+  }, [idle, focusId]);
+  useEffect(() => {
+    if (idle || !resumeFocusId.current) return;
+    focus(resumeFocusId.current);
+  }, [idle, focus]);
 
   // Back on the dashboard itself does nothing destructive: it is not an exit.
   useBackHandler(ROOT_LAYER, () => notify('info', 'Use “Return to Normal TV UI” to leave Personal TV.'));
@@ -72,7 +85,7 @@ export function Dashboard({ onOpenWallpapers, onOpenPreferences }: Props) {
 
   const confirmExit = useCallback(async () => {
     setExiting(true);
-    const res = await adapter.exitToOriginalUi();
+    const res = await callIfCapable(adapter, 'exitToOriginalUi', () => adapter.exitToOriginalUi());
     setExiting(false);
     setExitOpen(false);
     if (res.status === 'ok' && res.simulated) {

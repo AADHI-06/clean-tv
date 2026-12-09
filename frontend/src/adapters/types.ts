@@ -113,6 +113,30 @@ export function unsupported(
   };
 }
 
+/**
+ * Runs an adapter call only when its capability is declared, and turns a
+ * thrown exception into an `error` result. Callers therefore get one of the
+ * three honest outcomes in every case: the call is never attempted on an
+ * adapter that has not declared it, and a crash inside an adapter cannot
+ * leave the UI waiting on a promise that never settles cleanly.
+ */
+export async function callIfCapable<T>(
+  adapter: Pick<PlatformAdapter, 'capabilities' | 'displayName'>,
+  capability: CapabilityKey,
+  call: () => Promise<AdapterResult<T>>,
+): Promise<AdapterResult<T>> {
+  if (!adapter.capabilities[capability]) return unsupported(capability, adapter.displayName);
+  try {
+    return await call();
+  } catch (cause) {
+    return {
+      status: 'error',
+      message: cause instanceof Error && cause.message ? cause.message : 'The platform reported an unexpected failure.',
+      cause,
+    };
+  }
+}
+
 export const NO_CAPABILITIES: CapabilityMap = {
   launchApp: false,
   readAppIcon: false,

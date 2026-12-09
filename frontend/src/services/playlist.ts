@@ -63,10 +63,19 @@ export class Playlist {
 
   next(): string | null {
     if (this.order.length === 0) return null;
+    const shown = this.currentId();
     this.cursor = (this.cursor + 1) % this.order.length;
     // A new shuffle pass each time the deck is exhausted, so a shuffled
     // slideshow does not repeat the same permutation forever.
-    if (this.mode === 'shuffle' && this.cursor === 0) this.rebuildOrder(true);
+    if (this.mode === 'shuffle' && this.cursor === 0) {
+      this.rebuildOrder(true);
+      // The new pass must not open with the image that closed the last one,
+      // or the slideshow appears to stall for a whole interval.
+      if (this.order.length > 1 && this.ids[this.order[0]] === shown) {
+        const swap = 1 + Math.floor(this.rng() * (this.order.length - 1));
+        [this.order[0], this.order[swap]] = [this.order[swap], this.order[0]];
+      }
+    }
     return this.currentId();
   }
 
