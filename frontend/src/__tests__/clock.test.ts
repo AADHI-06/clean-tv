@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateParts, formatTime, greetingFor, timeParts } from '../hooks/useClock';
+import { formatDateLine, formatTime, greetingFor, ordinal, timeParts } from '../hooks/useClock';
 
 const at = (h: number, m = 0) => new Date(2026, 0, 9, h, m);
 
@@ -43,11 +43,16 @@ describe('timeParts (AM/PM shown smaller beside the digits)', () => {
   });
 });
 
-describe('dateParts', () => {
-  it('puts the day before the month', () => {
-    const d = new Date(2026, 9, 22, 22, 1);
-    const { weekday, dayMonth } = dateParts(d);
-    expect(weekday).toBe(d.toLocaleDateString(undefined, { weekday: 'long' }));
-    expect(dayMonth).toBe(`22 ${d.toLocaleDateString(undefined, { month: 'long' })}`);
+describe('ordinal and formatDateLine ("Wednesday 9th December")', () => {
+  it('uses the right English suffix, including 11th-13th', () => {
+    const cases: [number, string][] = [[1, '1st'], [2, '2nd'], [3, '3rd'], [4, '4th'], [9, '9th'], [11, '11th'], [12, '12th'], [13, '13th'], [21, '21st'], [22, '22nd'], [23, '23rd'], [30, '30th'], [31, '31st']];
+    for (const [n, want] of cases) expect(ordinal(n)).toBe(want);
+  });
+
+  it('puts weekday, ordinal day, then month', () => {
+    const d = new Date(2026, 11, 9, 0, 28);
+    const weekday = d.toLocaleDateString(undefined, { weekday: 'long' });
+    const month = d.toLocaleDateString(undefined, { month: 'long' });
+    expect(formatDateLine(d)).toBe(`${weekday} 9th ${month}`);
   });
 });

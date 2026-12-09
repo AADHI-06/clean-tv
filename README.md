@@ -16,7 +16,7 @@ simulated.
 
 | Area | State |
 |---|---|
-| Dashboard (greeting, clock, date, shortcuts, bottom navigation) | Working |
+| Dashboard (clock, date, shortcuts, corner controls) | Working |
 | Wallpaper engine (upload, delete, collections, slideshow, shuffle, pause, persistence) | Working |
 | Add wallpapers from the laptop (publish a library, import it on the TV) | Working |
 | App icons resolved from each app's own published source, kept in sync | Working |

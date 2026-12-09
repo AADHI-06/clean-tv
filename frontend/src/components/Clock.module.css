@@ -1,77 +1,37 @@
 /* Every size is calc(N * var(--u) * var(--s)): --u scales with the screen,
-   --s is the viewer's clock size setting. */
+   --s is the viewer's clock size setting. No panel behind it: a soft shadow
+   keeps it readable over bright wallpapers. */
 .root {
   --s: 1;
   display: inline-flex;
   flex-direction: column;
-  gap: calc(10 * var(--u) * var(--s));
-  padding: calc(26 * var(--u) * var(--s)) calc(40 * var(--u) * var(--s)) calc(30 * var(--u) * var(--s));
-  border-radius: calc(32 * var(--u) * var(--s));
+  align-items: flex-start;
+  gap: calc(6 * var(--u) * var(--s));
   line-height: 1;
   text-align: left;
   color: #fff;
-
-  /* Glass. Engines without backdrop-filter still get a readable tinted panel. */
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(255, 255, 255, 0.1) 100%),
-    rgba(20, 26, 36, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  border-width: max(1px, calc(1 * var(--u)));
-  box-shadow:
-    inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.45),
-    inset 0 calc(-1 * var(--u)) 0 rgba(255, 255, 255, 0.08),
-    0 calc(18 * var(--u)) calc(50 * var(--u)) rgba(0, 0, 0, 0.35);
-  -webkit-backdrop-filter: blur(calc(22 * var(--u))) saturate(1.5);
-  backdrop-filter: blur(calc(22 * var(--u))) saturate(1.5);
+  font-family: 'Barlow Condensed', 'Roboto Condensed', 'Arial Narrow', sans-serif;
+  text-shadow: 0 calc(2 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.45);
 }
-.root[data-align='right'] { align-items: flex-start; }
-.root[data-align='center'] { align-items: center; text-align: center; }
+.root[data-align='right'] { align-items: flex-end; text-align: right; }
 
-.greeting {
-  margin: 0;
-  font-size: calc(24 * var(--u) * var(--s));
-  font-weight: 600;
-  letter-spacing: calc(6 * var(--u) * var(--s));
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.row {
-  display: flex;
-  align-items: baseline;
-  gap: calc(30 * var(--u) * var(--s));
-}
-
-.time { display: inline-flex; align-items: baseline; gap: calc(12 * var(--u) * var(--s)); }
+.time { display: inline-flex; align-items: baseline; gap: calc(14 * var(--u) * var(--s)); }
 .digits {
-  font-size: calc(120 * var(--u) * var(--s));
-  font-weight: 500;
-  letter-spacing: calc(-2 * var(--u) * var(--s));
+  font-size: calc(220 * var(--u) * var(--s));
+  font-weight: 200;
+  letter-spacing: calc(2 * var(--u) * var(--s));
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 calc(2 * var(--u)) calc(18 * var(--u)) rgba(0, 0, 0, 0.35);
 }
 .period {
-  font-size: calc(32 * var(--u) * var(--s));
-  font-weight: 600;
+  font-size: calc(56 * var(--u) * var(--s));
+  font-weight: 400;
   letter-spacing: calc(1 * var(--u) * var(--s));
 }
 
-.divider {
-  align-self: center;
-  width: calc(2 * var(--u) * var(--s));
-  min-width: 1px;
-  height: calc(76 * var(--u) * var(--s));
-  border-radius: calc(2 * var(--u));
-  background: rgba(255, 255, 255, 0.45);
-}
-
 .date {
-  display: flex;
-  gap: calc(26 * var(--u) * var(--s));
-  font-size: calc(26 * var(--u) * var(--s));
-  font-weight: 600;
-  letter-spacing: calc(5 * var(--u) * var(--s));
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: calc(42 * var(--u) * var(--s));
+  font-weight: 400;
+  letter-spacing: calc(1 * var(--u) * var(--s));
   white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
 }

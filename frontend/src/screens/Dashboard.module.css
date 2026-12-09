@@ -1,25 +1,31 @@
 .root { position: fixed; inset: 0; }
 
-.grid {
+/* Clock and shortcuts share the middle of the screen, clock above. */
+.stage {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: calc(56 * var(--u)) calc(72 * var(--u)) calc(44 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(110 * var(--u));
+  padding: calc(56 * var(--u)) calc(72 * var(--u)) calc(120 * var(--u));
 }
 
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(40 * var(--u)); }
-.greetBlock { max-width: 55%; }
-.clockBlock[data-position='top-left'] { order: -1; }
-.clockBlock[data-position='center'] { position: absolute; left: 50%; transform: translateX(-50%); }
-
-.middle { display: flex; align-items: flex-end; padding-bottom: calc(18 * var(--u)); }
-
-.bottom {
+/* Small controls sit in the corners, out of the way. */
+.topLeft, .topRight, .bottomLeft, .bottomRight {
+  position: absolute;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: calc(24 * var(--u));
-  padding-top: calc(20 * var(--u));
+  gap: calc(10 * var(--u));
 }
-.bottomRight { display: flex; gap: calc(10 * var(--u)); }
+.topLeft { top: calc(56 * var(--u)); left: calc(72 * var(--u)); }
+.topRight { top: calc(56 * var(--u)); right: calc(72 * var(--u)); }
+.bottomLeft { bottom: calc(44 * var(--u)); left: calc(72 * var(--u)); }
+.bottomRight { bottom: calc(44 * var(--u)); right: calc(72 * var(--u)); }
+
+/* Icon-only until focused: the label appears on the focused button so the
+   remote user always knows what OK will do. */
+.corner { min-width: calc(64 * var(--u)); min-height: calc(64 * var(--u)); justify-content: center; }
+.cornerLabel { display: none; }
+.corner[data-focused='true'] .cornerLabel { display: inline; }

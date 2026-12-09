@@ -42,12 +42,18 @@ export function formatTime(d: Date, format: '12h' | '24h'): string {
   return period ? `${digits} ${period}` : digits;
 }
 
-/** Weekday and "22 October" (day before month), in the viewer's language. */
-export function dateParts(d: Date): { weekday: string; dayMonth: string } {
-  return {
-    weekday: d.toLocaleDateString(undefined, { weekday: 'long' }),
-    dayMonth: `${d.getDate()} ${d.toLocaleDateString(undefined, { month: 'long' })}`,
-  };
+/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th … 21st, 22nd, 23rd, 31st. */
+export function ordinal(n: number): string {
+  const tens = n % 100;
+  if (tens >= 11 && tens <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+}
+
+/** "Wednesday 9th December": weekday and month in the viewer's language. */
+export function formatDateLine(d: Date): string {
+  const weekday = d.toLocaleDateString(undefined, { weekday: 'long' });
+  const month = d.toLocaleDateString(undefined, { month: 'long' });
+  return `${weekday} ${ordinal(d.getDate())} ${month}`;
 }
 
 export function greetingFor(d: Date, name: string | null): string {

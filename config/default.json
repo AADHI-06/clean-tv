@@ -12,7 +12,7 @@
   "clock": {
     "format": "12h",
     "showDate": true,
-    "position": "top-right",
+    "position": "center",
     "fontScale": 1
   },
   "weather": {
